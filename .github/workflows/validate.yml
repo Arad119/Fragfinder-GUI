@@ -1,0 +1,65 @@
+# Checks the pro player list on every pull request into this branch and every push to it, with the
+# same validator the Pro players workflow uses (pro-players/validate.mjs on main). A pull request
+# only fails on problems it adds: problems already on this branch are listed but do not block it.
+# The results show on the run's summary page.
+name: Validate player list
+
+on:
+  pull_request:
+    branches: [assets]
+  push:
+    branches: [assets]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DATA: ${{ github.workspace }}/data/assets
+    steps:
+      - name: Get the validator
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: tool
+          sparse-checkout: pro-players
+
+      - name: Get the list
+        uses: actions/checkout@v4
+        with:
+          path: data
+
+      - name: Get the list before this pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tool/pro-players/package-lock.json
+
+      - name: Install
+        working-directory: tool/pro-players
+        run: npm ci --no-audit --no-fund
+
+      - name: Note the problems already on the branch
+        if: github.event_name == 'pull_request'
+        working-directory: tool/pro-players
+        run: node validate.mjs --data "${{ github.workspace }}/base/assets" --save "$RUNNER_TEMP/before.json" > /dev/null || true
+
+      - name: Validate
+        working-directory: tool/pro-players
+        run: |
+          since=()
+          if [ -f "$RUNNER_TEMP/before.json" ]; then since=(--since "$RUNNER_TEMP/before.json"); fi
+          status=0
+          node validate.mjs --data "$DATA" "${since[@]}" --report "$RUNNER_TEMP/checks.md" || status=$?
+          cat "$RUNNER_TEMP/checks.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $status

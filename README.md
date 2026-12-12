@@ -1,152 +1,195 @@
-# Fragfinder Assets
+<div id="top"></div>
 
-This repository contains static assets used by the Fragfinder application.
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <a href="https://github.com/Arad119/Fragfinder-GUI">
+    <img src="https://raw.githubusercontent.com/Arad119/Fragfinder-GUI/main/images/logo.png" alt="Logo" width="80" height="80">
+  </a>
 
-## Requirements
+<h3 align="center">Fragfinder Assets</h3>
 
-### Player Eligibility
+  <p align="center">
+    The pro player list that the Fragfinder website and desktop app download: names, Steam IDs, countries and photos.
+    <br />
+    <br />
+    <a href="https://github.com/Arad119/Fragfinder-GUI/issues/new?template=pro-player.yml"><strong>Request a player »</strong></a>
+    ·
+    <a href="https://github.com/Arad119/Fragfinder-GUI"><strong>Back to Fragfinder »</strong></a>
+  </p>
+</div>
 
-Players must meet the following criteria to be added to the database:
 
-- Must have an active HLTV profile
-- Must have a Liquipedia page with verified Steam ID
-- Must be a current or former professional CS:GO/CS2 player
 
-These requirements ensure:
+<!-- TABLE OF CONTENTS -->
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-this-branch">About This Branch</a>
+      <ul>
+        <li><a href="#whats-in-it">What's In It</a></li>
+        <li><a href="#player-requirements">Player Requirements</a></li>
+        <li><a href="#how-it-stays-up-to-date">How It Stays Up To Date</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#contributing">Contributing</a>
+      <ul>
+        <li><a href="#adding-players">Adding Players</a></li>
+        <li><a href="#photos">Photos</a></li>
+        <li><a href="#validation">Validation</a></li>
+      </ul>
+    </li>
+    <li><a href="#cache">Cache</a></li>
+    <li><a href="#license">License</a></li>
+  </ol>
+</details>
 
-1. Accurate player information verification
-2. Legitimate Steam ID confirmation
-3. Consistent image quality standards
-4. Professional player database integrity
 
-Players without both HLTV and Liquipedia presence cannot be added to maintain data reliability.
 
-## Data Sources
+<!-- ABOUT -->
+## About This Branch
 
-### Player Data
+This branch only holds data. The apps read it straight from the [jsDelivr](https://www.jsdelivr.com/) CDN, so changes here reach every user without a new release, and the code on `main` is never touched by list updates.
 
-The player data includes information about professional CS:GO/CS2 players:
+Changes come in as pull requests, made by the [Pro players workflow](https://github.com/Arad119/Fragfinder-GUI/actions/workflows/pro-players.yml) on `main`. Nothing is published until a maintainer merges one.
 
-- Player nicknames
-- Real names
-- Steam IDs
-- Player images
+<p align="right">(<a href="#top">back to top</a>)</p>
 
-### Attribution
 
-- Player images are sourced from [HLTV.org](https://www.hltv.org)
-- Steam IDs are collected from [Liquipedia](https://liquipedia.net/counterstrike/)
+### What's In It
 
-## Cache Policy
+```
+assets/data/players.json    The list the apps download
+assets/data/sources.json    Where each entry came from (Liquipedia page, photo credit); the apps don't read it
+assets/playerImages/        Player photos, 400 × 417 PNG, named by Steam ID
+```
 
-The Fragfinder application uses two levels of caching:
+An entry in `players.json`:
 
-1. **Player Data**:
+```json
+{
+  "name": "NiKo",
+  "realName": "Nikola Kovač",
+  "steamId": "76561198041683378",
+  "image": "76561198041683378.png",
+  "country": "ba"
+}
+```
 
-   - Cached locally for 12 hours
-   - Located in user's app data directory
-   - Reduces API calls to the CDN
+  - `name` - The nickname, as on Liquipedia
+  - `realName` - Kept short on purpose: first name and surname, not the full name
+  - `steamId` - The SteamID64 (17 digits), read from the player's Liquipedia page
+  - `image` - The photo in `assets/playerImages/`. Left out when there is no photo yet; the apps then show a silhouette
+  - `country` - Two-letter country code, used for the flag
 
-2. **Player Images**:
-   - Served through jsDelivr CDN
-   - Global CDN distribution with automatic caching
-   - Cache duration: 7 days
+<p align="right">(<a href="#top">back to top</a>)</p>
 
-This dual caching strategy ensures fast loading times and reduced bandwidth usage while keeping player data up to date.
 
+### Player Requirements
+
+  - A Liquipedia page that lists their Steam ID (`steam64ID` in the infobox). That is where the Steam ID, nickname, real name and country come from, so there is always a source
+  - A Steam account that exists
+  - A current or former professional CS:GO or CS2 player
+
+Photos come from HLTV only, so they all look the same in the app.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+
+### How It Stays Up To Date
+
+  - **Every Monday** the Pro players workflow compares every player with their Liquipedia page. Nickname and country changes are applied; anything else (a different real name or Steam ID) is listed in the pull request for a maintainer to look at
+  - **Every pull request and push** to this branch runs [`validate.yml`](.github/workflows/validate.yml), see [Validation](#validation)
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+
+
+<!-- CONTRIBUTING -->
 ## Contributing
 
-To add or update player data:
+### Adding Players
 
-1. Fork this repository
-2. Create a new branch: `git checkout -b add-player-[playername]`
-3. Add the following files:
-   - Player image to `assets/playerImages/[playername].png`
-   - Update `assets/data/players.json` with the player's information:
-     ```json
-     {
-       "name": "playername",
-       "realName": "Player Full Name",
-       "steamId": "765xxxxxxxxxx",
-       "image": "playername.png"
-     }
-     ```
-4. Create a pull request with:
-   - Title: `Add player: [playername]`
-   - Description: Include the player's:
-     - HLTV profile link (source of image)
-     - Liquipedia page (source of Steam ID)
+Open a [Pro player request](https://github.com/Arad119/Fragfinder-GUI/issues/new?template=pro-player.yml) (the app's *Request a player* link opens the same form). You can add **several players in one request**, one per line. For each player give one of:
 
-Please ensure images are:
+  - their Liquipedia page or link: `donk`, `https://liquipedia.net/counterstrike/Donk`
+  - their Steam ID or Steam profile link
 
-- Unmodified from the original source
-- In a .png file format
-- Named exactly as referenced in players.json
+When a maintainer approves the request, the workflow:
 
-## Validation
+  1. Reads the Steam ID, nickname, real name and country from Liquipedia, and checks that the Steam account exists
+  2. Adds the photo you attached
+  3. Opens a pull request into this branch, with a preview of every player, and links it in your request
 
-Before submitting a pull request, validate your JSON changes using the included validator script:
+Players who share a nickname (there are two NiKos) can't be found by nickname alone; give their Liquipedia link instead.
 
-### Prerequisites
+Please don't edit `players.json` by hand in a pull request: the request form fills in everything from Liquipedia, so there is nothing to type wrong.
 
-- Node.js installed on your system
-- Access to the terminal/command prompt
+<p align="right">(<a href="#top">back to top</a>)</p>
 
-### Steps
 
-1. Open your terminal/command prompt
-2. Navigate to the repository root directory
-3. Run the validator script:
+### Photos
 
-```bash
-node jsonValidator.js
+  1. Open the player's page on [HLTV](https://www.hltv.org) and right-click the player photo → *Save image as…*. It saves as a 400 × 417 PNG with a transparent background
+  2. Drag the file into the request, on the same line as the player or on the line right below: `donk | (photo)`
+
+Photos are named after the player's Steam ID: `76561198041683378.png`, then `76561198041683378-2.png` when it is replaced (a new name, because the CDN keeps old files cached). Players who share a nickname never clash, and a nickname change needs no rename.
+
+`player_silhouette.png` in the app is what players without a photo get; it is not stored here.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+
+### Validation
+
+Every pull request into this branch is checked automatically. The results are on the run's summary page.
+
+**Errors** (the pull request fails):
+  - A Steam ID that is not a SteamID64, or the same Steam ID twice
+  - A photo that is listed but missing, used by two players, or not a PNG
+  - A broken `players.json`
+
+**Warnings** (shown, but don't block):
+  - The same nickname and real name twice
+  - An unknown country code
+  - A photo that is not 400 × 417, or that no player uses
+
+A pull request only fails on problems it adds. Problems already on the branch are listed but don't block it.
+
+To run the same check yourself, from a clone of the repository:
+
+```
+git worktree add ../Fragfinder-assets assets
+cd pro-players
+npm ci
+node validate.mjs --data ../../Fragfinder-assets/assets
 ```
 
-4. Check the output:
-
-- If valid, you'll see:
-
-```json
-{
-  "valid": true,
-  "message": "JSON is valid with no duplicates or invalid SteamIDs."
-}
-```
-
-If validation fails, you'll receive detailed error information:
-
-```json
-{
-  "valid": false,
-  "message": "Validation errors found.",
-  "duplicates": {
-    "names": [],
-    "steamIds": []
-  },
-  "invalidSteamIds": [
-    {
-      "player": {
-        "name": "example",
-        "steamId": "invalid"
-      },
-      "reason": "Invalid SteamID64 format."
-    }
-  ]
-}
-```
-
-The validator checks for:
-
-- Valid JSON structure
-- Duplicate player names
-- Duplicate Steam IDs
-- Valid Steam ID format (must be a 17-digit number)
+<p align="right">(<a href="#top">back to top</a>)</p>
 
 
-Fix any validation errors before submitting your pull request.
 
+<!-- CACHE -->
+## Cache
+
+  - **The list:** the apps keep their copy of `players.json` for 12 hours, and jsDelivr can keep it for up to 12 hours as well. Settings → *Clear cache* in the app fetches it again
+  - **Photos:** cached by jsDelivr and the browser for up to 7 days. Replaced photos get a new file name, so they show up right away
+
+After merging a pull request, a maintainer can make jsDelivr fetch the new list at once by opening `https://purge.jsdelivr.net/gh/arad119/Fragfinder-GUI@assets/assets/data/players.json`.
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+
+
+<!-- LICENSE -->
 ## License
 
-- Player images are property of HLTV.org
-- Player data (names, Steam IDs) are factual information not subject to copyright
-- Data compilation format and validation code are licensed under GPL-3.0
+  - Player photos are property of [HLTV.org](https://www.hltv.org)
+  - Player data (nicknames, real names, Steam IDs, countries) is factual information sourced from [Liquipedia](https://liquipedia.net/counterstrike/)
+  - The data format and the tools that maintain it are licensed under GPL-3.0, like [Fragfinder](https://github.com/Arad119/Fragfinder-GUI)
+
+NOTE: Fragfinder is not affiliated with or endorsed by Valve, HLTV.org or Liquipedia.
+
+<p align="right">(<a href="#top">back to top</a>)</p>

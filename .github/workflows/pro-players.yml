@@ -178,7 +178,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
         run: |
           {
-            if [ -n "$PR_URL" ]; then echo "Thanks! The pull request is $PR_URL. Players are added when it is merged."; else echo "Nothing could be added from this request:"; fi
+            if [ -n "$PR_URL" ]; then echo "Thanks! The pull request is $PR_URL. Players are added when it is merged, and this request closes by itself then."; else echo "Nothing could be added from this request:"; fi
             echo
             cat "$BODY"
           } > "$RUNNER_TEMP/comment.md"

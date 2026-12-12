@@ -27,6 +27,7 @@ Merge it and the apps pick the list up within 12 hours (their cache time).
 Anyone can also ask with the **Pro player** issue form (the app's "Missing someone?" link opens
 it). Adding the `add-pro-player` label to the issue runs the same workflow and answers the issue
 with the pull request. Requests may include photos saved from HLTV, attached as `name | (image)`.
+When that pull request is merged, `close-request.yml` on the `assets` branch closes the request.
 
 ## What is checked
 

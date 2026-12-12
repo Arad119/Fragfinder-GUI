@@ -1,0 +1,43 @@
+# Closes the Pro player request once its pull request is merged into this branch. GitHub only
+# closes issues by itself ("Closes #3") for pull requests into the default branch, and these go
+# into assets. The Pro players workflow (pro-players.yml on main) ends every pull request it opens
+# for a request with "Requested in #<issue>."; that line is how the issue is found.
+#
+# A pull request that is closed without merging leaves the request open.
+name: Close player request
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [assets]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    # Only merged pull requests made by the Pro players workflow in this repository.
+    if: >-
+      github.event.pull_request.merged &&
+      startsWith(github.event.pull_request.head.ref, 'pro-players/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          issue=$(printf '%s\n' "$BODY" | grep -oE 'Requested in #[0-9]+' | tail -1 | grep -oE '[0-9]+' || true)
+          if [ -z "$issue" ]; then
+            echo "Not made from a request (no \"Requested in #…\" line); nothing to close."
+            exit 0
+          fi
+          if [ "$(gh issue view "$issue" --repo "$REPO" --json state --jq .state)" != "OPEN" ]; then
+            echo "Request #$issue is already closed."
+            exit 0
+          fi
+          gh issue close "$issue" --repo "$REPO" --reason completed \
+            --comment "Done in #$PR, thanks! The players are in the list now. The apps pick up the new list within 12 hours, or right away with Settings → Clear cache."

@@ -132,6 +132,7 @@ When a maintainer approves the request, the workflow:
   1. Reads the Steam ID, nickname, real name and country from Liquipedia, and checks that the Steam account exists
   2. Adds the photo you attached
   3. Opens a pull request into this branch, with a preview of every player, and links it in your request
+  4. Closes your request once the pull request is merged ([`close-request.yml`](.github/workflows/close-request.yml))
 
 Players who share a nickname (there are two NiKos) can't be found by nickname alone; give their Liquipedia link instead.
 

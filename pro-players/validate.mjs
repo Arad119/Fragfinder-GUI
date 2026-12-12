@@ -7,7 +7,8 @@
 // are new since, so problems already in the list don't block every update.
 //
 // Errors: bad JSON shape, a Steam ID that is not a SteamID64, the same Steam ID twice, the same
-// photo used twice, a photo listed but missing, a photo that is not a 400 x 417 PNG.
+// photo used twice, a photo listed but missing, a photo that is not a PNG. Photos are kept as HLTV
+// serves them, so their size is not checked (some older HLTV photos are smaller).
 //         A player using player_silhouette.png (the app's picture for players without a photo).
 // Warnings: same nickname and real name twice, unknown country codes, photos nobody uses, photos
 //           not named after the player's Steam ID (rename-photos.mjs fixes those).
@@ -16,7 +17,6 @@ import fs from "node:fs";
 import sharp from "sharp";
 import { parseArgs } from "./lib/cli.mjs";
 import { isKnownCode } from "./lib/countries.mjs";
-import { HEIGHT, WIDTH } from "./lib/photo.mjs";
 import { isSteamId64 } from "./lib/steam.mjs";
 import { isSteamIdImage, openStore, RESERVED_IMAGES } from "./lib/store.mjs";
 
@@ -56,7 +56,6 @@ for (const [i, p] of store.players.entries()) {
     else {
       const meta = await sharp(store.imagePath(p.image)).metadata().catch(() => null);
       if (!meta || meta.format !== "png") errors.push(`${who}: ${p.image} is not a PNG`);
-      else if (meta.width !== WIDTH || meta.height !== HEIGHT) warnings.push(`${who}: ${p.image} is ${meta.width} x ${meta.height}, not ${WIDTH} x ${HEIGHT}`);
     }
   }
 }

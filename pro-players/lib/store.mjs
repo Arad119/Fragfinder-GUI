@@ -5,7 +5,7 @@ import path from "node:path";
 //   assets/data/players.json   the list the app downloads
 //   assets/data/sources.json   where each entry came from (Liquipedia page, photo credit);
 //                              the app never reads it
-//   assets/playerImages/*.png  400 x 417 photos, named by Steam ID: 76561198034202275.png
+//   assets/playerImages/*.png  HLTV photos, named by Steam ID: 76561198034202275.png
 //                              (76561198034202275-2.png and so on once a photo is replaced)
 
 // Files in playerImages/ that are not player photos and are never renamed, replaced or removed.

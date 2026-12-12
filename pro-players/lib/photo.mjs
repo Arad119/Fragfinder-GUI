@@ -2,14 +2,14 @@ import fs from "node:fs";
 import sharp from "sharp";
 import { get } from "./http.mjs";
 
-// Every photo in playerImages/ is a player photo saved from HLTV: a 400 x 417 PNG with a
-// transparent background. Only those are accepted, so the list looks the same everywhere.
+// Every photo in playerImages/ is a player photo saved from HLTV, stored exactly as HLTV serves
+// it. Most are 400 x 417 PNGs with a transparent background, but some older ones are smaller;
+// that is fine. The only change ever made is converting a photo that is not a PNG to PNG, with
+// the same pixels and size.
 //
 // HLTV does not allow scripts to download from it, so the photo is saved by a person in their
 // browser and then either attached to a GitHub issue (the workflow downloads it from GitHub) or,
 // when running the scripts locally, given as a file path.
-export const WIDTH = 400;
-export const HEIGHT = 417;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /**
@@ -58,18 +58,14 @@ export async function loadPhoto(source, { allowLocal = true } = {}) {
 }
 
 /**
- * The PNG to store. A 400 x 417 PNG with transparency (an HLTV player photo as saved from the
- * page) is kept byte for byte. A transparent PNG of another size is scaled to fit 400 x 417,
- * standing on the bottom edge like the rest, and says so in `note`. Anything else is refused.
+ * The PNG to store. A PNG is kept byte for byte, whatever its size. Another image format (an HLTV
+ * photo saved as JPEG or WebP) is converted to PNG without resizing or other changes, and says so
+ * in `note`. Anything that is not an image is refused.
  */
 export async function makePhoto(input) {
   const meta = await sharp(input, { failOn: "error" }).metadata().catch(() => null);
-  if (!meta?.width || !meta.height) throw new Error("could not read the photo");
-  if (meta.format !== "png" || !meta.hasAlpha) throw new Error("this is not an HLTV player photo (those are PNGs with a transparent background); save the large photo from the player's HLTV page");
-  if (meta.width === WIDTH && meta.height === HEIGHT) return { png: Buffer.from(input) };
-  const png = await sharp(input)
-    .resize(WIDTH, HEIGHT, { fit: "contain", position: "bottom", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-  return { png, note: `Scaled from ${meta.width} x ${meta.height} to ${WIDTH} x ${HEIGHT}.` };
+  if (!meta?.width || !meta.height) throw new Error("could not read the photo; save the player photo from their HLTV page and attach that file");
+  if (meta.format === "png") return { png: Buffer.from(input) };
+  const png = await sharp(input).png({ compressionLevel: 9 }).toBuffer();
+  return { png, note: `Converted from ${meta.format.toUpperCase()} to PNG (${meta.width} x ${meta.height}, unchanged).` };
 }

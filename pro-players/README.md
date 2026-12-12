@@ -38,13 +38,14 @@ Before anything is written, for every player:
 - the Steam ID is not in the list already.
 
 Then `validate.mjs` checks the whole list: valid and unique Steam IDs, every photo listed exists
-and is a PNG, no photo used twice, and warns about photos that are not 400 × 417. A run fails (and opens no pull request) only on problems it
+and is a PNG, and no photo used twice. A run fails (and opens no pull request) only on problems it
 introduced; ones that were already there are listed in the pull request instead.
 
 ## Photos
 
-Every photo is the player's photo from HLTV, so the list looks the same everywhere: a 400 × 417 PNG
-of the player on a transparent background. Photos are the one thing done by hand: HLTV does not
+Every photo is the player's photo from HLTV, stored exactly as HLTV serves it, so the list looks
+the same everywhere. Most are 400 × 417 PNGs on a transparent background; some older ones are
+smaller, which is fine. Photos are the one thing done by hand: HLTV does not
 allow scripts to download from it, so you save the photo in your browser and attach it to an issue,
 and the workflow takes it from there.
 
@@ -79,11 +80,11 @@ For the seven players listed without a photo file today, this is how to add one.
 
 ### What is checked
 
-The photo is stored byte for byte as saved from HLTV. It must be a PNG with a transparent
-background, which every HLTV player photo is; anything else (a screenshot, a JPEG, a photo from
-another site) is refused. A transparent PNG of another size is scaled to fit 400 × 417 and the pull
-request says so. A link to HLTV or to any other site is refused with instructions, so only
-attached files get in.
+The photo is stored byte for byte as saved from HLTV, whatever its size. The only change ever made:
+a photo saved in another format (JPEG, WebP) is converted to PNG, with the same pixels and size,
+and the pull request says so. A link to HLTV or to any other site is refused with instructions, so
+only attached files get in; whether an attached photo really comes from HLTV is for you to check
+in the pull request's preview.
 
 **Locally,** give the saved file instead: `node add.mjs --data … "donk | ./donk.png"`.
 

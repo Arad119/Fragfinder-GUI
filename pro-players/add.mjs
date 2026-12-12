@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Adds pro players to the list, or gives existing ones a new photo.
+// Adds pro players to the list, or gives existing ones a new photo or real name.
 //
 //   node add.mjs --data <assets folder> [options] <entry> [<entry> ...]
 //
 // An entry is a Liquipedia link or page name, a Steam ID, or a Steam profile link, optionally
-// followed by " | <photo>": the player's photo saved from HLTV, attached to a GitHub issue (the
-// image GitHub inserts, or its link) or, locally, the saved file. See "Photos" in README.md.
+// followed by " | <real name>" and/or " | <photo>":
+//   - real name: used instead of Liquipedia's, e.g. without a middle name ("Freddy Johansson"
+//     for "Lars Freddy Johansson");
+//   - photo: the player's photo saved from HLTV, attached to a GitHub issue (the image GitHub
+//     inserts, or its link) or, locally, the saved file. See "Photos" in README.md.
 //
 //   node add.mjs --data ../assets-branch/assets s1mple "https://liquipedia.net/counterstrike/Donk"
 //   node add.mjs --data ../assets-branch/assets "s1mple | ./s1mple.png"
+//   node add.mjs --data ../assets-branch/assets "KRIMZ | Freddy Johansson | ./krimz.png"
 //
 // Options:
 //   --file <path>       read entries from a file too (one per line)
@@ -27,6 +31,7 @@ import { parseArgs, readEntries, playerTable, writeReport } from "./lib/cli.mjs"
 import { findBySteamId, pageContents, parsePageRef, playerFromPage } from "./lib/liquipedia.mjs";
 import { loadPhoto, makePhoto, photoLink } from "./lib/photo.mjs";
 import { parseSteam, steamProfile } from "./lib/steam.mjs";
+import { fitsRealName } from "./lib/names.mjs";
 import { isSteamIdImage, openStore, playerEntry, RESERVED_IMAGES } from "./lib/store.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["issue", "dry-run"]);
@@ -82,6 +87,21 @@ async function identify(who) {
   return { info, steamId: info.steamIds[0] };
 }
 
+/**
+ * A real name given in the request. When it doesn't fit Liquipedia's (lib/names.mjs), the choice
+ * and the Liquipedia name it was made against go in sources.json, so the weekly check doesn't
+ * ask about it again until Liquipedia's name changes. Returns notes for the report.
+ */
+function chooseRealName(steamId, chosen, liquipedia) {
+  if (!liquipedia) return ["Real name from the request; Liquipedia has none."];
+  if (fitsRealName(chosen, liquipedia)) {
+    if (!args["dry-run"] && store.sources[steamId]) delete store.sources[steamId].realName;
+    return chosen === liquipedia ? [] : [`Real name from the request (Liquipedia: "${liquipedia}").`];
+  }
+  if (!args["dry-run"]) store.sources[steamId] = { ...store.sources[steamId], realName: { chosen, liquipedia } };
+  return [`Real name from the request does not match Liquipedia's "${liquipedia}"; check it before merging.`];
+}
+
 for (const entry of entries) {
   const notes = [];
   try {
@@ -94,9 +114,26 @@ for (const entry of entries) {
 
     const existing = store.bySteamId(steamId);
     if (existing) {
-      // Already listed: the only thing an entry can change is the photo.
+      // Already listed: an entry can change the real name and the photo.
+      if (!entry.photo && !entry.realName) {
+        problems.push(`**${entry.raw}**: already in the list as ${existing.name}. To replace the photo, attach their HLTV photo: \`${existing.name} | (image)\`; to change the real name, give it: \`${existing.name} | First Last\`.`);
+        continue;
+      }
+      if (!entry.photo && entry.realName === existing.realName) {
+        problems.push(`**${entry.raw}**: nothing to change, ${existing.name}'s real name is already "${entry.realName}".`);
+        continue;
+      }
+      if (!args["dry-run"]) store.sources[steamId] = { ...store.sources[steamId], liquipedia: info.page };
+      const changes = [];
+      if (entry.realName && entry.realName !== existing.realName) {
+        {
+          changes.push(`Real name "${existing.realName || "(none)"}" → "${entry.realName}".`);
+          if (!args["dry-run"]) existing.realName = entry.realName;
+        }
+        changes.push(...chooseRealName(steamId, entry.realName, info.realName));
+      }
       if (!entry.photo) {
-        problems.push(`**${entry.raw}**: already in the list as ${existing.name}. To add or replace the photo, attach their HLTV photo: \`${existing.name} | (image)\`.`);
+        updated.push({ player: existing, page: info.page, notes: changes });
         continue;
       }
       const { png, note } = await makePhoto(await loadPhoto(entry.photo, photoOptions));
@@ -110,13 +147,15 @@ for (const entry of entries) {
         existing.image = image;
         store.sources[steamId] = { ...store.sources[steamId], liquipedia: info.page, photo: { ...photoCredit(entry.photo), date: today } };
       }
-      updated.push({ player: existing, page: info.page, notes: ["New HLTV photo.", ...(note ? [note] : [])] });
+      updated.push({ player: existing, page: info.page, notes: [...changes, "New HLTV photo.", ...(note ? [note] : [])] });
       continue;
     }
 
     if (store.byName(info.name).length) notes.push(`Another player is called ${info.name}; check this is a different person.`);
     if (!info.country) notes.push(info.countryText ? `Country "${info.countryText}" was not recognised: set it by hand.` : "No country on Liquipedia.");
-    if (!info.realName) notes.push("No real name on Liquipedia.");
+    const realName = entry.realName || info.realName;
+    if (entry.realName) notes.push(...chooseRealName(steamId, entry.realName, info.realName));
+    else if (!info.realName) notes.push("No real name on Liquipedia: give one on the line, `name | First Last`.");
     if (info.status && !/active/i.test(info.status)) notes.push(`Status on Liquipedia: ${info.status}.`);
 
     let image;
@@ -132,10 +171,10 @@ for (const entry of entries) {
       notes.push(NO_PHOTO);
     }
 
-    const player = playerEntry({ name: info.name, realName: info.realName, steamId, image, country: info.country });
+    const player = playerEntry({ name: info.name, realName, steamId, image, country: info.country });
     if (!args["dry-run"]) {
       store.players.push(player);
-      store.sources[steamId] = { liquipedia: info.page, added: today, ...(entry.photo ? { photo: { ...photoCredit(entry.photo), date: today } } : {}) };
+      store.sources[steamId] = { ...store.sources[steamId], liquipedia: info.page, added: today, ...(entry.photo ? { photo: { ...photoCredit(entry.photo), date: today } } : {}) };
     }
     added.push({ player, page: info.page, notes });
   } catch (err) {
@@ -146,16 +185,16 @@ for (const entry of entries) {
 if (!args["dry-run"] && (added.length || updated.length)) store.save();
 
 const preview = args["preview-base"];
-const title = [added.length && `${added.length} added`, updated.length && `${updated.length} new photo${updated.length > 1 ? "s" : ""}`, problems.length && `${problems.length} not added`].filter(Boolean).join(", ");
+const title = [added.length && `${added.length} added`, updated.length && `${updated.length} updated`, problems.length && `${problems.length} not added`].filter(Boolean).join(", ");
 writeReport(
   args.report,
   [
     `## Pro players: ${title || "no changes"}${args["dry-run"] ? " (dry run, nothing written)" : ""}`,
     added.length ? `### Added\n\n${playerTable(added, preview)}` : "",
-    updated.length ? `### New photos\n\n${playerTable(updated, preview)}` : "",
+    updated.length ? `### Updated\n\n${playerTable(updated, preview)}` : "",
     problems.length ? `### Not added\n\n${problems.map((p) => `- ${p}`).join("\n")}` : "",
-    added.some((r) => !r.player.image) ? "Players without a photo show their initials in Fragfinder until one is added." : "",
-    "Names, real names and countries come from each player's Liquipedia page; every Steam ID was checked against that page and against Steam.",
+    added.some((r) => !r.player.image) ? "Players without a photo show the silhouette in Fragfinder until one is added." : "",
+    "Names, real names and countries come from each player's Liquipedia page unless the request gave a real name; every Steam ID was checked against that page and against Steam.",
   ]
     .filter(Boolean)
     .join("\n\n"),

@@ -53,6 +53,22 @@ jobs:
       DATA: ${{ github.workspace }}/data/assets
       BRANCH: pro-players/run-${{ github.run_id }}
     steps:
+      # Only people with write access can run this workflow at all. The two bulk options are kept
+      # to the repository owner and the GitHub usernames in the repository variable
+      # PRO_PLAYER_ADMINS (space separated, optional). The weekly run is not affected.
+      - name: Check who may use the bulk options
+        if: github.event_name == 'workflow_dispatch' && (inputs.rename_photos || inputs.refresh)
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          ADMINS: ${{ vars.PRO_PLAYER_ADMINS }}
+        run: |
+          for user in $OWNER $ADMINS; do
+            if [ "${user,,}" = "${ACTOR,,}" ]; then exit 0; fi
+          done
+          echo "::error::Only $OWNER and the users in PRO_PLAYER_ADMINS can rename photos or check every player. Run it without those options to add players."
+          exit 1
+
       - name: Get the scripts
         uses: actions/checkout@v4
         with:

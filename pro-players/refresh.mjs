@@ -13,6 +13,7 @@
 import { parseArgs, playerTable, writeReport } from "./lib/cli.mjs";
 import { countryName } from "./lib/countries.mjs";
 import { findBySteamId, pageContents, playerFromPage } from "./lib/liquipedia.mjs";
+import { fitsRealName } from "./lib/names.mjs";
 import { openStore } from "./lib/store.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["dry-run"]);
@@ -23,7 +24,6 @@ if (!args.data) {
 const store = openStore(args.data);
 const lookups = Number(args.lookups ?? 150);
 const today = new Date().toISOString().slice(0, 10);
-const surname = (name) => (name ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().split(/\s+/).pop();
 
 // 1. Find pages not known yet, oldest attempts first.
 const unknown = store.players
@@ -71,9 +71,13 @@ for (const p of known) {
     notes.push(`Nickname ${p.name} → ${info.name}.`);
     p.name = info.name;
   }
-  // Liquipedia's romanized names often add middle names and patronymics, and spell them their
-  // own way; only a different surname is worth a look, and real names are never changed here.
-  if (info.realName && surname(info.realName) !== surname(p.realName)) {
+  // Liquipedia's names often add middle names, second surnames and patronymics, and spell them
+  // their own way; a shortened or respelled name is fine (see lib/names.mjs). Real names are
+  // never changed here, only reported.
+  // A name chosen in a request is not asked about again while Liquipedia's name stays the same.
+  const chosen = store.sources[p.steamId]?.realName;
+  const accepted = chosen && chosen.chosen === p.realName && chosen.liquipedia === info.realName;
+  if (info.realName && !accepted && !fitsRealName(p.realName, info.realName)) {
     notices.push(`**${p.name}**: real name is "${p.realName || "(none)"}" here and "${info.realName}" on Liquipedia.`);
   }
   if (info.country && info.country !== p.country) {

@@ -25,6 +25,7 @@ export function parseEntries(text, { issue = false } = {}) {
     body = m ? m[1] : "";
   }
   const isImage = (s) => /<img\b|!\[[^\]]*\]\(/i.test(s);
+  const isPhotoPart = (s) => isImage(s) || /^https?:\/\//i.test(s) || /\.(png|jpe?g|webp|gif)$/i.test(s) || /^(\.{0,2}[\\/]|[a-z]:[\\/])/i.test(s);
   const entries = [];
   for (const line of body
     .split("\n")
@@ -37,15 +38,22 @@ export function parseEntries(text, { issue = false } = {}) {
       const prev = entries.at(-1);
       if (prev && !prev.photo) {
         prev.photo = line;
-        prev.raw = `${prev.who} | (photo)`;
+        prev.raw = [prev.who, prev.realName, "(photo)"].filter(Boolean).join(" | ");
       }
       continue;
     }
-    const bar = line.indexOf("|");
-    const who = (bar < 0 ? line : line.slice(0, bar)).trim();
-    const photo = bar < 0 ? undefined : line.slice(bar + 1).trim() || undefined;
+    // "who | real name | photo", where the real name and the photo are both optional and can
+    // come in either order: a part that is an image, a link or a file path is the photo, any
+    // other part is the real name.
+    const [who, ...rest] = line.split("|").map((s) => s.trim());
+    let photo;
+    let realName;
+    for (const part of rest.filter(Boolean)) {
+      if (isPhotoPart(part)) photo ??= part;
+      else realName ??= part.replace(/^["'“”]+|["'“”]+$/g, "").trim() || undefined;
+    }
     // The report shows "(photo)" rather than the long link or image tag.
-    entries.push({ raw: photo ? `${who} | (photo)` : who, who, photo });
+    entries.push({ raw: [who, realName, photo && "(photo)"].filter(Boolean).join(" | "), who, realName, photo });
   }
   return entries;
 }

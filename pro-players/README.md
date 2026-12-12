@@ -105,9 +105,14 @@ the silhouette for some players. Locally: `node rename-photos.mjs --data …`.
 ## Weekly check
 
 Every Monday the workflow compares the list with Liquipedia and opens a pull request when a
-nickname or country changed. A different surname, or a Steam ID that no longer matches the page, is
-listed for you to look at and never changed automatically. Photos are never touched; the pull
-request lists the players still without one.
+nickname or country changed. A real name that doesn't fit Liquipedia's, or a Steam ID that no
+longer matches the page, is listed for you to look at and never changed automatically. Photos are
+never touched; the pull request lists the players still without one.
+
+Real names are kept short on purpose, so a name fits when each of its words matches a word of
+Liquipedia's name, in any order: "Olof Kajbjer" fits "Olof Markus Kajbjer Gustafsson". Accents,
+spelling differences between romanizations ("Vorobiev" / "Vorobyev") and short forms ("Josh" /
+"Joshua", "Nick" / "Nicholas") count as a match. The rules are in `lib/names.mjs`.
 
 Each player's Liquipedia page is found by Steam ID once and then remembered in `sources.json`. To
 respect Liquipedia's rate limit (one request every 2 seconds), each run looks up at most 150 new
@@ -135,3 +140,14 @@ node validate.mjs --data ../../fragfinder-assets/assets
   "Allow GitHub Actions to create and approve pull requests".
 - **Issues → Labels:** add a label named `add-pro-player` (and `pro player`, which the issue form
   sets).
+
+## Who can run what
+
+- **Run workflow** and the `add-pro-player` label need write access to the repository, so only
+  you and collaborators you add can start a run. Anyone can open a request, but nothing happens
+  until someone with write access adds the label.
+- **Rename photos to Steam IDs** and **Also check every player against Liquipedia** are kept to
+  the repository owner. To let others use them too, add a repository variable
+  `PRO_PLAYER_ADMINS` (Settings → Secrets and variables → Actions → Variables) with their GitHub
+  usernames, separated by spaces.
+- Every run only opens a pull request into `assets`; nothing changes until someone merges it.

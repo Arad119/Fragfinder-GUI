@@ -1,6 +1,6 @@
 name: Pro player
 description: Ask for pro players to be added to Fragfinder's list.
-title: "Add pro player: "
+title: "Add pro players: "
 labels: ["pro player"]
 body:
   - type: markdown
@@ -12,7 +12,7 @@ body:
     attributes:
       label: Players
       description: |
-        One per line: a Liquipedia link or page name, a Steam ID (765…) or a Steam profile link.
+        One player per line, as many as you like: a Liquipedia link or page name, a Steam ID (765…) or a Steam profile link.
         To include their photo: on the player's HLTV page, right-click the large photo → "Save image as…", then type " | " after the player and drag the saved file in. Only HLTV photos are used.
       placeholder: |
         https://liquipedia.net/counterstrike/S1mple | (drag the photo saved from HLTV here)

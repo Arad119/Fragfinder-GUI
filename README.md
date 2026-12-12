@@ -63,7 +63,7 @@ Changes come in as pull requests, made by the [Pro players workflow](https://git
 ```
 assets/data/players.json    The list the apps download
 assets/data/sources.json    Where each entry came from (Liquipedia page, photo credit); the apps don't read it
-assets/playerImages/        Player photos, 400 × 417 PNG, named by Steam ID
+assets/playerImages/        Player photos from HLTV, PNG, named by Steam ID
 ```
 
 An entry in `players.json`:
@@ -142,7 +142,7 @@ Please don't edit `players.json` by hand in a pull request: the request form fil
 
 ### Photos
 
-  1. Open the player's page on [HLTV](https://www.hltv.org) and right-click the player photo → *Save image as…*. It saves as a 400 × 417 PNG with a transparent background
+  1. Open the player's page on [HLTV](https://www.hltv.org) and right-click the player photo → *Save image as…*. Don't edit or crop it: photos are stored exactly as HLTV serves them (a photo in another format is only converted to PNG). Most are 400 × 417, some older ones are smaller, and that's fine
   2. Drag the file into the request, on the same line as the player or on the line right below: `donk | (photo)`
 
 Photos are named after the player's Steam ID: `76561198041683378.png`, then `76561198041683378-2.png` when it is replaced (a new name, because the CDN keeps old files cached). Players who share a nickname never clash, and a nickname change needs no rename.
@@ -164,7 +164,7 @@ Every pull request into this branch is checked automatically. The results are on
 **Warnings** (shown, but don't block):
   - The same nickname and real name twice
   - An unknown country code
-  - A photo that is not 400 × 417, or that no player uses
+  - A photo that no player uses
 
 A pull request only fails on problems it adds. Problems already on the branch are listed but don't block it.
 

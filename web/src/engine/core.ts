@@ -38,7 +38,7 @@ export function analyzeCs2WithRust(dp: Demoparser2, bytes: Uint8Array, progress:
   const rounds = buildRounds(events);
   if (rounds.length === 0) throw new Error("No rounds found in this demo");
   progress(0.5, "Reading rounds");
-  const ticks = snapshotTicks(rounds);
+  const ticks = snapshotTicks(rounds, events);
   const rows = plain(dp.parseTicks(bytes, CS2_TICK_PROPS, new Int32Array(ticks), null, false)) as RawTickRow[];
   const header = plain(dp.parseHeader(bytes)) as Record<string, string>;
   progress(0.95, "Finding highlights");

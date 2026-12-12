@@ -13,16 +13,15 @@ export const CS2_EVENTS = [
   "player_hurt",
   "bomb_planted",
   "bomb_defused",
-  "player_blind",
   "round_start",
   "round_freeze_end",
   "round_end",
   "round_officially_ended",
   "begin_new_match",
 ];
-export const CS2_EVENT_PLAYER_PROPS = ["team_num"];
+export const CS2_EVENT_PLAYER_PROPS = ["team_num", "flash_duration"];
 export const CS2_EVENT_OTHER_PROPS = ["total_rounds_played", "is_warmup_period", "team_clan_name"];
-export const CS2_TICK_PROPS = ["team_num", "is_alive", "current_equip_value", "balance", "clan_name"];
+export const CS2_TICK_PROPS = ["team_num", "is_alive", "current_equip_value", "balance", "clan_name", "flash_duration"];
 
 /** cs-demo-analyzer computes team economies this many seconds after the freeze time ended. */
 const ECONOMY_DELAY_SECONDS = 7;
@@ -145,12 +144,21 @@ export function buildRounds(events: RawEvent[]): WorkingRound[] {
     .sort((a, b) => a.number - b.number);
 }
 
-/** Ticks at which player snapshots are needed: freeze time end (alive players) and the economy tick. */
-export function snapshotTicks(rounds: WorkingRound[], tickrate = CS2_TICKRATE): number[] {
+/**
+ * Ticks at which player snapshots are needed: freeze time end (alive players), the economy tick,
+ * and, for each kill by a player who had been flashed, the ticks the flash could have lasted, to
+ * find when it started (see killerBlind).
+ */
+export function snapshotTicks(rounds: WorkingRound[], events: RawEvent[] = [], tickrate = CS2_TICKRATE): number[] {
   const ticks = new Set<number>();
   for (const r of rounds) {
     ticks.add(r.freezeEndTick);
     ticks.add(economyTick(r, tickrate));
+  }
+  for (const e of events) {
+    const flash = num(e.attacker_flash_duration);
+    if (e.event_name !== "player_death" || flash <= 0) continue;
+    for (let t = Math.max(0, e.tick - Math.ceil(flash * tickrate) - 1); t <= e.tick; t++) ticks.add(t);
   }
   return [...ticks].sort((a, b) => a - b);
 }
@@ -217,18 +225,17 @@ export function buildCs2Match(events: RawEvent[], tickRows: RawTickRow[], mapNam
   const names = { A: new Map<string, number>(), B: new Map<string, number>() };
   const vote = (team: "A" | "B", name: string) => name && names[team].set(name, (names[team].get(name) ?? 0) + 1);
 
-  // Flashes, to tell whether a killer was blind: the game event's own flag only covers heavy
-  // flashes, cs-demo-analyzer counts any flash still running, and the two engines should agree.
-  const flashes = new Map<string, [number, number][]>();
-  for (const e of events) {
-    if (e.event_name !== "player_blind") continue;
-    const id = str(e.user_steamid);
-    const span: [number, number] = [e.tick, e.tick + num(e.blind_duration) * tickrate];
-    const list = flashes.get(id);
-    if (list) list.push(span);
-    else flashes.set(id, [span]);
-  }
-  const blindAt = (id: string, tick: number) => (flashes.get(id) ?? []).some(([from, to]) => tick >= from && tick <= to);
+  // Whether a killer was blind, by cs-demo-analyzer's rule: the player's flash duration, counted
+  // from the tick it was last set, has not run out yet. The game event's own flag only covers
+  // heavy flashes, and recent demos have no player_blind events, so the flash value is read
+  // instead: snapshotTicks asked for every tick the flash could have lasted.
+  const flashAt = (id: string, tick: number) => num(rowsAt(tick).find((p) => str(p.steamid) === id)?.flash_duration);
+  const blindAt = (id: string, tick: number, flash: number) => {
+    if (flash <= 0) return false;
+    let start = tick;
+    while (start > 0 && rowsByTick.has(start - 1) && flashAt(id, start - 1) === flash) start--;
+    return flash - (tick - start) / tickrate > 0;
+  };
 
   let previousTeamASide: Side = 0;
   let sideSwaps = 0;
@@ -320,7 +327,7 @@ export function buildCs2Match(events: RawEvent[], tickRows: RawTickRow[], mapNam
         smoke: d.thrusmoke === true,
         wallbang: num(d.penetrated) > 0,
         airborne: d.attackerinair === true,
-        blind: blindAt(str(d.attacker_steamid), d.tick),
+        blind: blindAt(str(d.attacker_steamid), d.tick, num(d.attacker_flash_duration)),
       };
       if (kill.killerId === "0") kill.killerId = "";
       kills.push(kill);

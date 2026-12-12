@@ -37,6 +37,8 @@ players: run it by hand with Liquipedia links or Steam IDs, or label a "Pro play
   workflow commits, tags and publishes releases), and "Allow GitHub Actions to create and approve
   pull requests" (the pro player workflow opens pull requests).
 - **Issues → Labels:** add `add-pro-player` and `pro player` for the pro player issue form.
+- **Settings → General → Pull Requests:** tick "Automatically delete head branches", so each pro
+  player run's branch (`pro-players/run-…`) is removed once its pull request is merged.
 
 ## When you get a failure email
 

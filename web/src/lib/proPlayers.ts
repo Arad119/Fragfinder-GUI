@@ -33,7 +33,14 @@ function isoCountry(code: string | undefined): string | undefined {
   if (!code) return undefined;
   const lower = code.trim().toLowerCase();
   const iso = COUNTRY_ALIASES[lower] ?? lower;
-  return /^[a-z]{2}$/.test(iso) ? iso : undefined;
+  if (!/^[a-z]{2}$/.test(iso)) return undefined;
+  // Retired codes become today's, which have flags: "dd" (East Germany) → "de", "su" → "ru".
+  try {
+    const region = new Intl.Locale(`und-${iso.toUpperCase()}`).region;
+    return region && /^[A-Z]{2}$/.test(region) ? region.toLowerCase() : iso;
+  } catch {
+    return iso;
+  }
 }
 
 function readCache(): { at: number; players: ProPlayer[] } | null {

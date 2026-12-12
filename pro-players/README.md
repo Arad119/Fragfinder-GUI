@@ -151,6 +151,8 @@ node validate.mjs --data ../../fragfinder-assets/assets
   "Allow GitHub Actions to create and approve pull requests".
 - **Issues → Labels:** add a label named `add-pro-player` (and `pro player`, which the issue form
   sets).
+- **Settings → General → Pull Requests:** "Automatically delete head branches". Every run opens
+  its pull request from a new branch (`pro-players/run-<id>`); this removes it after merging.
 
 ## Who can run what
 

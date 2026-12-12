@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import sharp from "sharp";
 import { parseArgs } from "./lib/cli.mjs";
-import { isKnownCode } from "./lib/countries.mjs";
+import { currentCode, isKnownCode } from "./lib/countries.mjs";
 import { isSteamId64 } from "./lib/steam.mjs";
 import { isSteamIdImage, openStore, RESERVED_IMAGES } from "./lib/store.mjs";
 
@@ -45,6 +45,8 @@ for (const [i, p] of store.players.entries()) {
   seenName.set(nameKey, who);
 
   if (p?.country !== undefined && !isKnownCode(p.country)) warnings.push(`${who}: unknown country code "${p.country}"`);
+  // "uk" is left alone: the apps have always read it as "gb".
+  else if (p?.country && p.country !== "uk" && currentCode(p.country) !== p.country) warnings.push(`${who}: "${p.country}" is a retired country code (no flag); use "${currentCode(p.country)}"`);
 
   if (p?.image) {
     const key = p.image.toLowerCase();

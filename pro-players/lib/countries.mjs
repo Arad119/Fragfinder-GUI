@@ -77,6 +77,15 @@ export function countryName(code) {
   }
 }
 
+/** Today's code for a retired one ("dd" East Germany → "de", "su" → "ru"); the code itself otherwise. */
+export function currentCode(code) {
+  try {
+    return Intl.getCanonicalLocales(`und-${String(code).toUpperCase()}`)[0].slice(4).toLowerCase() || code;
+  } catch {
+    return code;
+  }
+}
+
 export function isKnownCode(code) {
   if (!/^[a-z]{2}$/.test(code ?? "")) return false;
   if (code === "xk") return true;

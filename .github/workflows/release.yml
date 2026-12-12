@@ -1,6 +1,15 @@
 # Builds the Windows installer and publishes it as a GitHub release. Installed apps pick the
 # release up through electron-updater, download it in the background and offer a restart.
 # Runs when a version tag (v1.2.3) is pushed, by hand, and from update-engines.yml.
+#
+# The installer is built without publishing, then the release is created in one step with all
+# three files (installer, blockmap, latest.yml). Left to electron-builder, its parallel uploads
+# can each create a release and split the files across two releases with the same tag.
+#
+# Release notes, first match wins:
+#   .github/release-notes/<tag>.md   write it and commit it before pushing the tag
+#   an engine update commit           "Updated the demo parsing package" with the versions
+#   otherwise                         a one-line placeholder; edit the release on GitHub
 name: Desktop release
 
 on:
@@ -43,7 +52,34 @@ jobs:
         env:
           SMOKE_DEMOS: ${{ vars.SMOKE_DEMOS }}
         run: npm run smoke
-      - name: Build and publish
+      - name: Build
+        run: npm run dist
+
+      - name: Publish the release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run release
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          files=(release/Fragfinder-Setup-$version.exe release/Fragfinder-Setup-$version.exe.blockmap release/latest.yml)
+          ls -l "${files[@]}"
+
+          notes="$RUNNER_TEMP/notes.md"
+          if [ -f ".github/release-notes/$tag.md" ]; then
+            cp ".github/release-notes/$tag.md" "$notes"
+          elif [ "$(git log -1 --format=%s)" = "chore: update parsing engines" ]; then
+            {
+              echo "### 🛠️ Package update:"
+              echo "- Updated the demo parsing package so the newest demos keep opening ($(git log -1 --format=%b | head -1))"
+            } > "$notes"
+          else
+            printf '### 🛠️ Update:\n- Fragfinder %s\n' "$version" > "$notes"
+          fi
+
+          # A re-run replaces the files instead of making a second release.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" --verify-tag --title "Fragfinder-GUI $version" --notes-file "$notes"
+          fi

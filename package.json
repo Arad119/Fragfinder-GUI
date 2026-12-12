@@ -13,7 +13,7 @@
     "start": "npm run web:build && electron .",
     "dev": "electron . --dev",
     "dist": "npm run web:build && electron-builder --publish never",
-    "release": "npm run web:build && electron-builder --publish always",
+    "release": "npm run dist",
     "smoke": "node scripts/smoke-desktop.mjs"
   },
   "dependencies": {

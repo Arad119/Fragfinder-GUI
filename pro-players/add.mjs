@@ -126,10 +126,8 @@ for (const entry of entries) {
       if (!args["dry-run"]) store.sources[steamId] = { ...store.sources[steamId], liquipedia: info.page };
       const changes = [];
       if (entry.realName && entry.realName !== existing.realName) {
-        {
-          changes.push(`Real name "${existing.realName || "(none)"}" → "${entry.realName}".`);
-          if (!args["dry-run"]) existing.realName = entry.realName;
-        }
+        changes.push(`Real name "${existing.realName || "(none)"}" → "${entry.realName}".`);
+        if (!args["dry-run"]) existing.realName = entry.realName;
         changes.push(...chooseRealName(steamId, entry.realName, info.realName));
       }
       if (!entry.photo) {

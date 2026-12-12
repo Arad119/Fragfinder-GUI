@@ -12,10 +12,15 @@ separated. Each can be:
 - a Liquipedia link or page name: `https://liquipedia.net/counterstrike/Donk` or `donk`
 - a Steam ID or Steam profile link: `76561198034202275`, `https://steamcommunity.com/id/…`
 
-Photos are added through the **Pro player** issue form instead, because they have to be uploaded:
-see [Photos](#photos).
+Add ` | First Last` to use your own real name instead of Liquipedia's, for example without a
+middle name: `KRIMZ | Freddy Johansson` (Liquipedia has "Lars Freddy Johansson"). This also works
+for players already in the list, to change their real name: `KRIMZ | Freddy Johansson, Liazz | Jay
+Tregillgas`.
 
-The run fills in the nickname, real name and country from Liquipedia, checks the player, stores
+Photos are added through the **Pro player** issue form instead, because they have to be uploaded:
+see [Photos](#photos). A full line there: `KRIMZ | Freddy Johansson | (photo)`.
+
+The run fills in the nickname, real name (unless you gave one) and country from Liquipedia, checks the player, stores
 the photo, and opens a pull request into `assets` with a table of what it added, photos included.
 Merge it and the apps pick the list up within 12 hours (their cache time).
 
@@ -113,6 +118,10 @@ Real names are kept short on purpose, so a name fits when each of its words matc
 Liquipedia's name, in any order: "Olof Kajbjer" fits "Olof Markus Kajbjer Gustafsson". Accents,
 spelling differences between romanizations ("Vorobiev" / "Vorobyev") and short forms ("Josh" /
 "Joshua", "Nick" / "Nicholas") count as a match. The rules are in `lib/names.mjs`.
+
+A real name given in a request that doesn't fit Liquipedia's is noted in the pull request and
+remembered in `sources.json`, so the weekly check doesn't ask about it again unless Liquipedia's
+name changes. To settle a name the weekly check flags, send it once: `Liazz | Jay Tregillgas`.
 
 Each player's Liquipedia page is found by Steam ID once and then remembered in `sources.json`. To
 respect Liquipedia's rate limit (one request every 2 seconds), each run looks up at most 150 new

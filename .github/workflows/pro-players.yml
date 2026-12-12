@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       players:
-        description: "Players to add (Liquipedia link or page, Steam ID or profile link; one per line or comma separated; photos go in a Pro player issue)"
+        description: "Players to add or update, comma separated: Liquipedia link or page, Steam ID or profile link, optionally | real name (KRIMZ | Freddy Johansson). Photos go in a Pro player issue."
         type: string
         required: false
       refresh:

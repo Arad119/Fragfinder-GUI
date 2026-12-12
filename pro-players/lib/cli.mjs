@@ -29,8 +29,9 @@ export function parseEntries(text, { issue = false } = {}) {
   const entries = [];
   for (const line of body
     .split("\n")
-    // Commas separate players too, except on a line with a photo (links and image tags may contain commas).
-    .flatMap((l) => (l.includes("|") || isImage(l) ? [l] : l.split(",")))
+    // Commas separate players too (the Run workflow box is one line), except on a line with an
+    // attached image, whose tag or link may contain commas.
+    .flatMap((l) => (isImage(l) ? [l] : l.split(",")))
     .map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
     .filter((l) => l && l !== "_No response_" && !l.startsWith("#"))) {
     // GitHub sometimes puts a dropped image on its own line: it belongs to the player above.

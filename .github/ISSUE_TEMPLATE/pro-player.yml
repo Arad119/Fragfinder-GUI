@@ -13,9 +13,12 @@ body:
       label: Players
       description: |
         One player per line, as many as you like: a Liquipedia link or page name, a Steam ID (765…) or a Steam profile link.
-        To include their photo: on the player's HLTV page, right-click the large photo → "Save image as…", then type " | " after the player and drag the saved file in. Only HLTV photos are used.
+        Real name (optional): add " | First Last" to use a shorter name than Liquipedia's, e.g. without a middle name.
+        Photo (optional): on the player's HLTV page, right-click the large photo → "Save image as…", then type " | " after the player and drag the saved file in. Only HLTV photos are used.
+        Players already in the list can be sent again to change their real name or photo.
       placeholder: |
         https://liquipedia.net/counterstrike/S1mple | (drag the photo saved from HLTV here)
+        KRIMZ | Freddy Johansson | (drag the photo here)
         76561198034202275
     validations:
       required: true

@@ -1,0 +1,10 @@
+{
+  "csda": {
+    "repo": "https://github.com/akiver/cs-demo-analyzer",
+    "ref": "v1.16.0"
+  },
+  "demoparser": {
+    "repo": "https://github.com/LaihoE/demoparser",
+    "ref": "0f587c692e781d9aa4244660025c62d70e86d045"
+  }
+}

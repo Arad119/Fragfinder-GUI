@@ -1,0 +1,49 @@
+# Builds the Windows installer and publishes it as a GitHub release. Installed apps pick the
+# release up through electron-updater, download it in the background and offer a restart.
+# Runs when a version tag (v1.2.3) is pushed, by hand, and from update-engines.yml.
+name: Desktop release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag to release
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: web
+      - name: Smoke test
+        if: vars.SMOKE_DEMOS != ''
+        env:
+          SMOKE_DEMOS: ${{ vars.SMOKE_DEMOS }}
+        run: npm run smoke
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run release

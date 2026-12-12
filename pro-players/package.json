@@ -1,0 +1,17 @@
+{
+  "name": "fragfinder-pro-players",
+  "private": true,
+  "description": "Maintains the pro player list on the assets branch. Not part of the app or the website.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "add": "node add.mjs",
+    "refresh": "node refresh.mjs",
+    "validate": "node validate.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.34.0"
+  }
+}

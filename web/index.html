@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fragfinder · Find the highlights in your CS2 and CS:GO demos</title>
+    <meta name="description" content="Drop CS2 or CS:GO demos and get every ace, 4k, 3k and clutch with the tick to jump to. Runs entirely in your browser." />
+    <meta name="theme-color" content="#0a0a0c" />
+    <link rel="icon" href="./logo.png" type="image/png" />
+    <script>
+      // Apply the theme before first paint to avoid a flash.
+      try {
+        var t = (JSON.parse(localStorage.getItem("fragfinder.settings.v1") || "{}").theme) || "system";
+        var dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) { document.documentElement.dataset.theme = "dark"; }
+      var desktop = window.fragfinderDesktop;
+      if (desktop) {
+        // Desktop app: the page draws its own title bar.
+        document.documentElement.classList.add("is-desktop", "platform-" + desktop.platform);
+      } else {
+        // Website: fetch the CS2 engine in the background so the first demo starts sooner. This
+        // fills the HTTP cache, which the analysis workers share (a <link rel=preload> would not,
+        // and rel=prefetch is switched off in some browsers and by some blockers).
+        setTimeout(function () {
+          try { fetch("./engines/demoparser2_bg.wasm", { priority: "low" }).catch(function () {}); } catch (e) {}
+        }, 1500);
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+node_modules
+dist
+.engines-cache
+public/engines/*.wasm
+public/engines/demoparser2.js
+public/engines/wasm_exec.js
+public/engines/manifest.json
+*.dem
+test-demos

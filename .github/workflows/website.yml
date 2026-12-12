@@ -1,0 +1,72 @@
+# Builds the website (web/) with both WebAssembly engines and deploys it to GitHub Pages.
+# Runs on pushes that touch web/, by hand, and from update-engines.yml after an engine update.
+# Set the repository variable SMOKE_DEMOS to space-separated demo URLs (at least one CS2 and one
+# CS:GO demo) to test the engines on real demos before deploying.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/website.yml"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, branch or tag to build
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-pack --locked
+      - run: npm ci
+      - name: Build engines
+        run: node scripts/build-engines.mjs
+      - name: Smoke test
+        if: vars.SMOKE_DEMOS != ''
+        env:
+          SMOKE_DEMOS: ${{ vars.SMOKE_DEMOS }}
+        run: node scripts/smoke.mjs
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

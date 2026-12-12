@@ -1,0 +1,26 @@
+name: Pro player
+description: Ask for pro players to be added to Fragfinder's list.
+title: "Add pro player: "
+labels: ["pro player"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fragfinder lists current and former professional CS2 and CS:GO players whose Steam ID is on their [Liquipedia](https://liquipedia.net/counterstrike/) page. Details are filled in automatically once a maintainer approves the request.
+  - type: textarea
+    id: players
+    attributes:
+      label: Players
+      description: |
+        One per line: a Liquipedia link or page name, a Steam ID (765…) or a Steam profile link.
+        To include their photo: on the player's HLTV page, right-click the large photo → "Save image as…", then type " | " after the player and drag the saved file in. Only HLTV photos are used.
+      placeholder: |
+        https://liquipedia.net/counterstrike/S1mple | (drag the photo saved from HLTV here)
+        76561198034202275
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else worth knowing (optional).

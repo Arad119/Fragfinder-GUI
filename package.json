@@ -1,88 +1,109 @@
 {
   "name": "fragfinder",
   "productName": "Fragfinder",
-  "version": "2.1.4",
-  "description": "Analyze and extract data from Counter-Strike demos",
-  "main": "src/main.js",
-  "scripts": {
-    "start": "electron-forge start",
-    "publish": "electron-builder -p never",
-    "build": "electron-builder"
-  },
-  "keywords": [],
+  "version": "3.0.0",
+  "description": "Find every ace, 4k, 3k and clutch in your CS2 and CS:GO demos",
+  "main": "electron/main.cjs",
   "author": "Arad119",
   "license": "GPL-3.0-only",
-  "config": {
-    "forge": {
-      "packagerConfig": {
-        "icon": "images/logo.ico"
-      },
-      "makers": [
-        {
-          "name": "@electron-forge/maker-squirrel",
-          "config": {
-            "name": "fragfinder"
-          }
-        },
-        {
-          "name": "@electron-forge/maker-zip",
-          "platforms": [
-            "darwin"
-          ]
-        },
-        {
-          "name": "@electron-forge/maker-deb",
-          "config": {}
-        },
-        {
-          "name": "@electron-forge/maker-rpm",
-          "config": {}
-        }
-      ]
-    }
+  "homepage": "https://github.com/Arad119/Fragfinder-GUI",
+  "scripts": {
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "start": "npm run web:build && electron .",
+    "dev": "electron . --dev",
+    "dist": "npm run web:build && electron-builder --publish never",
+    "release": "npm run web:build && electron-builder --publish always",
+    "smoke": "node scripts/smoke-desktop.mjs"
   },
   "dependencies": {
-    "@akiver/cs-demo-analyzer": "^1.8.4",
-    "electron-is-dev": "^2.0.0",
-    "electron-progressbar": "^2.0.1",
-    "electron-updater": "^6.1.8"
+    "@akiver/cs-demo-analyzer": "1.16.0",
+    "electron-updater": "^6.8.11",
+    "fflate": "^0.8.4",
+    "fzstd": "^0.1.1",
+    "node-unrar-js": "^2.0.2"
   },
   "devDependencies": {
-    "@electron-forge/cli": "^7.3.0",
-    "@electron-forge/maker-deb": "^7.3.0",
-    "@electron-forge/maker-rpm": "^7.3.0",
-    "@electron-forge/maker-squirrel": "^7.3.0",
-    "@electron-forge/maker-zip": "^7.3.0",
-    "electron": "^29.1.4",
-    "electron-builder": "^24.13.3"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
   },
   "build": {
+    "appId": "Fragfinder",
+    "productName": "Fragfinder",
+    "artifactName": "Fragfinder-Setup-${version}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "package.json",
+      "electron/**",
+      "web/dist/**",
+      "!web/dist/engines/**",
+      "!node_modules/@akiver/cs-demo-analyzer/dist/**"
+    ],
     "publish": [
       {
         "provider": "github",
         "owner": "Arad119",
-        "repo": "Fragfinder-GUI"
+        "repo": "Fragfinder-GUI",
+        "releaseType": "release"
       }
     ],
-    "appId": "Fragfinder",
     "win": {
       "target": [
         "nsis"
       ],
-      "icon": "images/logo.ico"
+      "icon": "images/icon.ico",
+      "extraResources": [
+        {
+          "from": "node_modules/@akiver/cs-demo-analyzer/dist/bin/windows-x64",
+          "to": "bin",
+          "filter": [
+            "csda*"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
-      "installerIcon": "images/logo.ico",
-      "uninstallerIcon": "images/logo.ico",
-      "uninstallDisplayName": "Fragfinder Uninstaller",
+      "installerIcon": "images/icon.ico",
+      "uninstallerIcon": "images/icon.ico",
+      "uninstallDisplayName": "Fragfinder",
       "allowToChangeInstallationDirectory": true
     },
-    "extraFiles": [
-      {
-        "from": "node_modules/@akiver/cs-demo-analyzer/dist/bin/windows-x64/csda.exe",
-        "to": "resources/csda.exe"
-      }
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.utilities",
+      "extraResources": [
+        {
+          "from": "node_modules/@akiver/cs-demo-analyzer/dist/bin/darwin-${arch}",
+          "to": "bin",
+          "filter": [
+            "csda*"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "extraResources": [
+        {
+          "from": "node_modules/@akiver/cs-demo-analyzer/dist/bin/linux-${arch}",
+          "to": "bin",
+          "filter": [
+            "csda*"
+          ]
+        }
+      ]
+    },
+    "asarUnpack": [
+      "electron/convert.cjs",
+      "electron/convert-worker.cjs"
     ]
   }
 }

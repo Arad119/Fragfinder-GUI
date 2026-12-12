@@ -1,0 +1,109 @@
+# Keeps Fragfinder working with new demos without anyone having to touch it.
+#
+# Every day this checks for:
+#   - a new @akiver/cs-demo-analyzer on npm (the desktop app's analyzer), and
+#   - a new cs-demo-analyzer tag or demoparser2 commit (the website's WebAssembly engines).
+# When there is one, it updates the versions, runs the smoke test on real demos (repository
+# variable SMOKE_DEMOS), commits, tags a new patch version and publishes a desktop release
+# and/or redeploys the website. If the smoke test fails, nothing is committed or published,
+# and the failed run shows up in the Actions tab (and in GitHub's failure email).
+name: Update parsing engines
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-engines
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.desktop.outputs.changed }}
+      web: ${{ steps.web.outputs.changed }}
+      ref: ${{ steps.commit.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # GitHub turns scheduled workflows off after 60 days without activity in the repository.
+      # Re-enabling the workflow on every run resets that timer (the approach the
+      # keepalive-workflow action uses), so a quiet repository keeps getting checked.
+      - name: Keep this schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-engines.yml/enable" || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check the desktop analyzer
+        id: desktop
+        run: |
+          current=$(node -p "require('./package.json').dependencies['@akiver/cs-demo-analyzer']")
+          latest=$(npm view @akiver/cs-demo-analyzer version)
+          echo "cs-demo-analyzer (npm): $current -> $latest"
+          echo "changed=$([ "$current" != "$latest" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Check the website engines
+        id: web
+        run: node web/scripts/build-engines.mjs --check
+
+      - name: Update the desktop analyzer
+        if: steps.desktop.outputs.changed == 'true'
+        run: |
+          npm install --save-exact "@akiver/cs-demo-analyzer@${{ steps.desktop.outputs.version }}"
+          npm version patch --no-git-tag-version
+
+      - name: Smoke test the new analyzer
+        if: steps.desktop.outputs.changed == 'true' && vars.SMOKE_DEMOS != ''
+        env:
+          SMOKE_DEMOS: ${{ vars.SMOKE_DEMOS }}
+        run: npm run smoke
+
+      - name: Update the website engines
+        if: steps.web.outputs.changed == 'true'
+        run: node web/scripts/build-engines.mjs --bump
+
+      - name: Commit and tag
+        id: commit
+        if: steps.desktop.outputs.changed == 'true' || steps.web.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json web/engines.json
+          git commit -m "chore: update parsing engines" -m "cs-demo-analyzer ${{ steps.desktop.outputs.version }}, website engines ${{ steps.web.outputs.csda }} / ${{ steps.web.outputs.demoparser }}"
+          if [ "${{ steps.desktop.outputs.changed }}" = "true" ]; then
+            tag="v$(node -p "require('./package.json').version")"
+            git tag "$tag"
+            git push origin HEAD "$tag"
+            echo "ref=$tag" >> "$GITHUB_OUTPUT"
+          else
+            git push origin HEAD
+            echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Pushes made with the workflow token don't start other workflows, so call them directly.
+  desktop:
+    needs: update
+    if: needs.update.outputs.desktop == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      ref: ${{ needs.update.outputs.ref }}
+
+  website:
+    needs: update
+    if: needs.update.outputs.web == 'true'
+    uses: ./.github/workflows/website.yml
+    with:
+      ref: ${{ needs.update.outputs.ref }}

@@ -1,0 +1,169 @@
+# Keeps the pro player list on the assets branch up to date. The scripts live in pro-players/
+# (see pro-players/README.md); they are not part of the app or the website.
+#
+#   - Run it by hand (Actions → Pro players → Run workflow) with players to add: Liquipedia links
+#     or page names, Steam IDs or Steam profile links.
+#   - Photos only ever come from HLTV: save the photo in a browser and drag it into a "Pro player"
+#     issue as "name | (image)" (see "Photos" in pro-players/README.md).
+#   - Label an issue made from the "Pro player" form with add-pro-player to add what it asks for.
+#   - Every Monday it checks the list against Liquipedia (nicknames, countries) and lists the
+#     players still without a photo.
+#
+# Nothing is published directly: each run opens a pull request into the assets branch with a
+# preview table, and the list changes when that pull request is merged.
+name: Pro players
+
+on:
+  workflow_dispatch:
+    inputs:
+      players:
+        description: "Players to add (Liquipedia link or page, Steam ID or profile link; one per line or comma separated; photos go in a Pro player issue)"
+        type: string
+        required: false
+      refresh:
+        description: Also check every player against Liquipedia
+        type: boolean
+        default: false
+      rename_photos:
+        description: Rename photos to Steam IDs (one time; running it again changes nothing)
+        type: boolean
+        default: false
+  schedule:
+    - cron: "41 6 * * 1"
+  issues:
+    types: [labeled]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pro-players
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Issues only count once someone with write access adds the label.
+    if: github.event_name != 'issues' || github.event.label.name == 'add-pro-player'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATA: ${{ github.workspace }}/data/assets
+      BRANCH: pro-players/run-${{ github.run_id }}
+    steps:
+      - name: Get the scripts
+        uses: actions/checkout@v4
+        with:
+          path: tool
+          sparse-checkout: pro-players
+
+      - name: Get the list
+        uses: actions/checkout@v4
+        with:
+          ref: assets
+          path: data
+
+      # GitHub turns scheduled workflows off after 60 days without activity in the repository.
+      - name: Keep the weekly check alive
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pro-players.yml/enable" || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tool/pro-players/package-lock.json
+
+      - name: Install
+        working-directory: tool/pro-players
+        run: npm ci --no-audit --no-fund
+
+      - name: Note the problems already in the list
+        working-directory: tool/pro-players
+        run: node validate.mjs --data "$DATA" --save "$RUNNER_TEMP/before.json" > /dev/null || true
+
+      # The issue text and the typed input are handed over as files, never pasted into the script.
+      - name: Add players
+        if: github.event_name == 'issues' || inputs.players != ''
+        working-directory: tool/pro-players
+        env:
+          PLAYERS: ${{ inputs.players }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          EVENT: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PREVIEW: https://raw.githubusercontent.com/${{ github.repository }}/${{ env.BRANCH }}/assets
+        run: |
+          if [ "$EVENT" = "issues" ]; then
+            printf '%s' "$ISSUE_BODY" > "$RUNNER_TEMP/entries.txt"
+            # --issue: photos must be attached to the issue (no file paths), since anyone can open one.
+            node add.mjs --data "$DATA" --file "$RUNNER_TEMP/entries.txt" --issue \
+              --preview-base "$PREVIEW" --report "$RUNNER_TEMP/add.md" || true
+          else
+            printf '%s' "$PLAYERS" > "$RUNNER_TEMP/entries.txt"
+            node add.mjs --data "$DATA" --file "$RUNNER_TEMP/entries.txt" \
+              --preview-base "$PREVIEW" --report "$RUNNER_TEMP/add.md" || true
+          fi
+
+      - name: Rename photos to Steam IDs
+        if: inputs.rename_photos
+        working-directory: tool/pro-players
+        run: node rename-photos.mjs --data "$DATA" --report "$RUNNER_TEMP/rename.md"
+
+      - name: Check against Liquipedia
+        if: github.event_name == 'schedule' || inputs.refresh
+        working-directory: tool/pro-players
+        env:
+          PREVIEW: https://raw.githubusercontent.com/${{ github.repository }}/${{ env.BRANCH }}/assets
+        run: node refresh.mjs --data "$DATA" --lookups 150 --preview-base "$PREVIEW" --report "$RUNNER_TEMP/refresh.md"
+
+      - name: Check the result
+        working-directory: tool/pro-players
+        run: node validate.mjs --data "$DATA" --since "$RUNNER_TEMP/before.json" --report "$RUNNER_TEMP/checks.md"
+
+      - name: Write the pull request
+        id: text
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          : > "$body"
+          for f in rename add refresh checks; do
+            [ -f "$RUNNER_TEMP/$f.md" ] && { cat "$RUNNER_TEMP/$f.md"; echo; } >> "$body"
+          done
+          if [ -n "${{ github.event.issue.number }}" ]; then
+            echo "Requested in #${{ github.event.issue.number }}." >> "$body"
+          fi
+          # The first heading of the report is the title, e.g. "Pro players: 2 added".
+          title=$(grep -m1 '^## ' "$body" | sed 's/^## //')
+          echo "title=${title:-Pro players}" >> "$GITHUB_OUTPUT"
+          echo "body=$body" >> "$GITHUB_OUTPUT"
+
+      - name: Open a pull request
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: data
+          base: assets
+          branch: ${{ env.BRANCH }}
+          add-paths: assets
+          commit-message: ${{ steps.text.outputs.title }}
+          title: ${{ steps.text.outputs.title }}
+          body-path: ${{ steps.text.outputs.body }}
+          delete-branch: true
+
+      - name: Answer the issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+          BODY: ${{ steps.text.outputs.body }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          {
+            if [ -n "$PR_URL" ]; then echo "Thanks! The pull request is $PR_URL. Players are added when it is merged."; else echo "Nothing could be added from this request:"; fi
+            echo
+            cat "$BODY"
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --repo "${{ github.repository }}" --body-file "$RUNNER_TEMP/comment.md"

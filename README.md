@@ -79,7 +79,7 @@ An entry in `players.json`:
 ```
 
   - `name` - The nickname, as on Liquipedia
-  - `realName` - Kept short on purpose: first name and surname, not the full name
+  - `realName` - Kept short on purpose: first name and surname, not the full name. A request can set it, see [Adding Players](#adding-players)
   - `steamId` - The SteamID64 (17 digits), read from the player's Liquipedia page
   - `image` - The photo in `assets/playerImages/`. Left out when there is no photo yet; the apps then show a silhouette
   - `country` - Two-letter country code, used for the flag
@@ -116,6 +116,16 @@ Open a [Pro player request](https://github.com/Arad119/Fragfinder-GUI/issues/new
 
   - their Liquipedia page or link: `donk`, `https://liquipedia.net/counterstrike/Donk`
   - their Steam ID or Steam profile link
+
+Optionally add their real name after a `|`, to use a shorter one than Liquipedia's (for example without a middle name), and their photo:
+
+```
+KRIMZ | Freddy Johansson | (photo)
+donk | (photo)
+s1mple
+```
+
+Players already in the list can be sent again with a real name or photo to change it.
 
 When a maintainer approves the request, the workflow:
 

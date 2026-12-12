@@ -802,7 +802,8 @@
       "name": "nicx",
       "realName": "Nick Lee",
       "steamId": "76561198410085211",
-      "country": "us"
+      "country": "us",
+      "image": "76561198410085211.png"
     },
     {
       "name": "MUTiRiS",
@@ -2061,7 +2062,8 @@
       "name": "dziugss",
       "realName": "Džiugas Steponavičius",
       "steamId": "76561199100725838",
-      "country": "lt"
+      "country": "lt",
+      "image": "76561199100725838.png"
     },
     {
       "name": "ZEDKO",
@@ -3506,7 +3508,8 @@
       "name": "Wolffe",
       "realName": "Kyle Greenfield",
       "steamId": "76561198122668381",
-      "country": "us"
+      "country": "us",
+      "image": "76561198122668381.png"
     },
     {
       "name": "freshie",
@@ -3883,7 +3886,8 @@
       "name": "Minus",
       "realName": "Marshall Sedowicz",
       "steamId": "76561198248041656",
-      "country": "us"
+      "country": "us",
+      "image": "76561198248041656.png"
     },
     {
       "name": "chop",
@@ -4136,6 +4140,13 @@
       "steamId": "76561198144260497",
       "image": "76561198144260497.png",
       "country": "us"
+    },
+    {
+      "name": "KRIMZ",
+      "realName": "Freddy Johansson",
+      "steamId": "76561198031651584",
+      "image": "76561198031651584.png",
+      "country": "se"
     }
   ]
 }

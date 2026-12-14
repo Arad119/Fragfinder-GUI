@@ -198,6 +198,8 @@ To get Fragfinder up and running follow these simple steps.
 
 The easiest way is the website, no download needed: **https://arad119.github.io/Fragfinder-GUI/**
 
+![Fragfinder Home][home-screenshot]
+
 1. Click `Choose folder` and pick your demos folder, or drop `.dem` files anywhere on the page
 2. The highlights appear as each demo finishes
 3. Optionally pick a player to only see their highlights
@@ -304,3 +306,4 @@ NOTE: Fragfinder is not affiliated with or endorsed by Valve, HLTV.org or Liquip
 [license-url]: https://github.com/Arad119/Fragfinder-GUI/blob/main/LICENSE.txt
 [product-screenshot]: images/results.png
 [pro-players-screenshot]: images/pro-players.png
+[home-screenshot]: images/home.png

@@ -40,6 +40,8 @@ const ALIASES = {
   "the netherlands": "nl",
   holland: "nl",
   "uae": "ae",
+  myanmar: "mm",
+  burma: "mm",
 };
 
 const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -56,7 +58,9 @@ for (let i = 0; i < 26; i++) {
     } catch {
       continue;
     }
-    // DisplayNames echoes unknown codes back unchanged.
+    // DisplayNames echoes unknown codes back unchanged, and names retired codes after the country
+    // that replaced them ("DD" is "Germany", "CS" is "Serbia"): only today's codes go in the table.
+    if (currentCode(code.toLowerCase()) !== code.toLowerCase()) continue;
     if (name && name !== code && !byName.has(fold(name))) byName.set(fold(name), code.toLowerCase());
   }
 }
@@ -65,7 +69,7 @@ for (let i = 0; i < 26; i++) {
 export function countryCode(name) {
   if (!name) return undefined;
   const key = fold(name);
-  if (/^[a-z]{2}$/.test(key)) return key === "uk" ? "gb" : key;
+  if (/^[a-z]{2}$/.test(key)) return key === "uk" ? "gb" : currentCode(key);
   return byName.get(key);
 }
 

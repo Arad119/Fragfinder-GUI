@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Brings the list up to date with Liquipedia: nickname and country changes, plus a list of
-// players who still have no photo (photos only come from HLTV and are added by hand).
+// Brings the list up to date with Liquipedia: country changes, plus notes on nicknames and real
+// names that differ from Liquipedia's, and a list of players who still have no photo (photos only
+// come from HLTV and are added by hand).
 //
 //   node refresh.mjs --data <assets folder> [--lookups 150] [--report <path>] [--preview-base <url>] [--dry-run]
 //
@@ -67,9 +68,13 @@ for (const p of known) {
   }
 
   const notes = [];
-  if (info.name && info.name !== p.name) {
-    notes.push(`Nickname ${p.name} → ${info.name}.`);
-    p.name = info.name;
+  // Nicknames are kept as HLTV writes them, which Liquipedia often spells differently ("alkarenn" /
+  // "Alkaren", "MATYS" / "matys"), so a difference is only reported, once: it is remembered in
+  // sources.json and not reported again unless one of the two names changes.
+  const nick = src.nickname;
+  if (info.name && info.name !== p.name && !(nick?.chosen === p.name && nick?.liquipedia === info.name)) {
+    notices.push(`**${p.name}**: nickname is "${p.name}" here and "${info.name}" on Liquipedia. If the player was renamed, change \`name\` in players.json; this is not reported again.`);
+    src.nickname = { chosen: p.name, liquipedia: info.name };
   }
   // Liquipedia's names often add middle names, second surnames and patronymics, and spell them
   // their own way; a shortened or respelled name is fine (see lib/names.mjs). Real names are

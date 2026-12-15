@@ -112,14 +112,18 @@ the silhouette for some players. Locally: `node rename-photos.mjs --data …`.
 ## Weekly check
 
 Every Monday the workflow compares the list with Liquipedia and opens a pull request when a
-nickname or country changed. A real name that doesn't fit Liquipedia's, or a Steam ID that no
-longer matches the page, is listed for you to look at and never changed automatically. Photos are
-never touched; the pull request lists the players still without one.
+country changed. Nicknames stay as HLTV writes them: one that Liquipedia spells differently
+("alkarenn" / "Alkaren") is listed once for you to look at and then remembered in `sources.json`;
+if the player really was renamed, change `name` in `players.json`. A real name that doesn't fit
+Liquipedia's, or a Steam ID that no longer matches the page, is also listed and never changed
+automatically. Photos are never touched; the pull request lists the players still without one.
 
 Real names are kept short on purpose, so a name fits when each of its words matches a word of
 Liquipedia's name, in any order: "Olof Kajbjer" fits "Olof Markus Kajbjer Gustafsson". Accents,
-spelling differences between romanizations ("Vorobiev" / "Vorobyev") and short forms ("Josh" /
-"Joshua", "Nick" / "Nicholas") count as a match. The rules are in `lib/names.mjs`.
+spelling differences between romanizations ("Vorobiev" / "Vorobyev", "Alexey" / "Aleksei",
+"Alimzhan" / "Alımjan"), the Russian and Ukrainian forms of a first name ("Alexey" / "Oleksii") and
+short forms ("Josh" / "Joshua", "Nick" / "Nicholas") count as a match. The rules are in
+`lib/names.mjs`.
 
 A real name given in a request that doesn't fit Liquipedia's is noted in the pull request and
 remembered in `sources.json`, so the weekly check doesn't ask about it again unless Liquipedia's

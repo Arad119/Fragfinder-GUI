@@ -46,7 +46,7 @@ for (const [i, p] of store.players.entries()) {
 
   if (p?.country !== undefined && !isKnownCode(p.country)) warnings.push(`${who}: unknown country code "${p.country}"`);
   // "uk" is left alone: the apps have always read it as "gb".
-  else if (p?.country && p.country !== "uk" && currentCode(p.country) !== p.country) warnings.push(`${who}: "${p.country}" is a retired country code (no flag); use "${currentCode(p.country)}"`);
+  else if (p?.country && p.country !== "uk" && currentCode(p.country) !== p.country) errors.push(`${who}: "${p.country}" is a retired country code; use "${currentCode(p.country)}"`);
 
   if (p?.image) {
     const key = p.image.toLowerCase();

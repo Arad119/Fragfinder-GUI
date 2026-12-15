@@ -225,7 +225,11 @@
   },
   "76561197999004010": {
     "liquipedia": "Stewie2K",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "realName": {
+      "chosen": "Jake Yip",
+      "liquipedia": "Jacky Yip"
+    }
   },
   "76561197999186947": {
     "liquipedia": "Fer",
@@ -345,7 +349,11 @@
   },
   "76561198021715100": {
     "liquipedia": "JT",
-    "lookedUp": "2026-12-12"
+    "lookedUp": "2026-12-12",
+    "realName": {
+      "chosen": "Johnny Theodosiou",
+      "liquipedia": "Ioannis Theodosiou"
+    }
   },
   "76561198022365638": {
     "liquipedia": "Stavn",
@@ -466,7 +474,11 @@
   },
   "76561198050922008": {
     "liquipedia": "Hades",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "realName": {
+      "chosen": "Olek Miskiewicz",
+      "liquipedia": "Aleksander Filip Miśkiewicz"
+    }
   },
   "76561198051727799": {
     "liquipedia": "MoriiSko",
@@ -566,7 +578,11 @@
   },
   "76561198072321716": {
     "liquipedia": "Liazz",
-    "lookedUp": "2026-12-12"
+    "lookedUp": "2026-12-12",
+    "realName": {
+      "chosen": "Jay Tregillgas",
+      "liquipedia": "John James Tregillgas"
+    }
   },
   "76561198074762801": {
     "liquipedia": "M0NESY",
@@ -602,7 +618,11 @@
   },
   "76561198085180615": {
     "liquipedia": "Oxygen",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "oxygeN",
+      "liquipedia": "Oxygen"
+    }
   },
   "76561198098071693": {
     "liquipedia": "Sl3nd",
@@ -1014,7 +1034,11 @@
   },
   "76561198370086461": {
     "liquipedia": "Martinez",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "MartinezSa",
+      "liquipedia": "Martinez"
+    }
   },
   "76561198370176682": {
     "liquipedia": "Gr1ks",
@@ -1046,7 +1070,11 @@
   },
   "76561198400646282": {
     "liquipedia": "KENSi",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "KENSI",
+      "liquipedia": "KENSi"
+    }
   },
   "76561198408199043": {
     "liquipedia": "Phzy",
@@ -1054,7 +1082,11 @@
   },
   "76561198409543515": {
     "liquipedia": "SYPH0",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "syph0",
+      "liquipedia": "SYPH0"
+    }
   },
   "76561198410085211": {
     "liquipedia": "Nicx",
@@ -1187,7 +1219,11 @@
   },
   "76561199046478501": {
     "liquipedia": "Matys",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "MATYS",
+      "liquipedia": "matys"
+    }
   },
   "76561199063068840": {
     "liquipedia": "W0nderful",
@@ -1203,7 +1239,11 @@
   },
   "76561199079856901": {
     "liquipedia": "Alkaren",
-    "lookedUp": "2026-12-15"
+    "lookedUp": "2026-12-15",
+    "nickname": {
+      "chosen": "alkarenn",
+      "liquipedia": "Alkaren"
+    }
   },
   "76561199100725838": {
     "liquipedia": "Dziugss",

@@ -100,8 +100,9 @@ Photos come from HLTV only, so they all look the same in the app.
 
 ### How It Stays Up To Date
 
-  - **Every Monday** the Pro players workflow compares every player with their Liquipedia page. Nickname and country changes are applied; anything else (a different real name or Steam ID) is listed in the pull request for a maintainer to look at
+  - **Every Monday** the Pro players workflow compares every player with their Liquipedia page. Country changes are applied; anything else (a nickname Liquipedia spells differently, a different real name or Steam ID) is listed in the pull request for a maintainer to look at
   - **Every pull request and push** to this branch runs [`validate.yml`](.github/workflows/validate.yml), see [Validation](#validation)
+  - **Every push** to this branch also runs [`purge-cdn.yml`](.github/workflows/purge-cdn.yml), so jsDelivr serves the changed files at once, see [Cache](#cache)
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -185,10 +186,11 @@ node validate.mjs --data ../../Fragfinder-assets/assets
 <!-- CACHE -->
 ## Cache
 
-  - **The list:** the apps keep their copy of `players.json` for 12 hours, and jsDelivr can keep it for up to 12 hours as well. Settings → *Clear cache* in the app fetches it again
-  - **Photos:** cached by jsDelivr and the browser for up to 7 days. Replaced photos get a new file name, so they show up right away
+  - **jsDelivr:** every push to this branch runs [`purge-cdn.yml`](.github/workflows/purge-cdn.yml), which makes jsDelivr drop its copy of each file the push changed: `players.json` after any player change, and a photo that was replaced or removed. New files (a new player's photo) need no purge. The purged files are listed on the run's summary page
+  - **The list:** the apps keep their copy of `players.json` for 12 hours, so an app that loaded it recently shows the change within 12 hours. Settings → *Clear cache* in the app fetches it again right away
+  - **Photos:** cached by the browser for up to 7 days. Replaced photos get a new file name, so they show up right away
 
-After merging a pull request, a maintainer can make jsDelivr fetch the new list at once by opening `https://purge.jsdelivr.net/gh/arad119/Fragfinder-GUI@assets/assets/data/players.json`.
+If a purge fails (the run shows a warning), purge the file by hand at [jsdelivr.com/tools/purge](https://www.jsdelivr.com/tools/purge), for example `https://cdn.jsdelivr.net/gh/arad119/Fragfinder-GUI@assets/assets/data/players.json`.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

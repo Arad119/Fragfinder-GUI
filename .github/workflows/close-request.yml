@@ -40,4 +40,4 @@ jobs:
             exit 0
           fi
           gh issue close "$issue" --repo "$REPO" --reason completed \
-            --comment "Done in #$PR, thanks! The players are in the list now. The apps pick up the new list within 12 hours, or right away with Settings → Clear cache."
+            --comment "Done in #$PR, thanks! The players are in the list now. New visitors see them right away; an app that loaded the list in the last 12 hours picks it up within 12 hours, or right away with Settings → Clear cache."

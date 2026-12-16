@@ -1,0 +1,87 @@
+# Tells jsDelivr to drop its copy of every file a push to this branch changed, so the apps get
+# the new version right away instead of after jsDelivr's cache runs out (up to 12 hours for a
+# branch). Runs for every push: merged pull requests from requests or the weekly check, and
+# direct pushes.
+#
+#   added files      nothing to purge: jsDelivr has no copy yet (a new photo, a new player's file)
+#   changed files    purged (players.json after any player change, a photo replaced in place)
+#   removed files    purged, so the old file stops being served
+#   renamed files    the old name is purged; the new name is new to jsDelivr
+#
+# The addresses are the ones the apps use: ASSETS_URL in web/src/lib/proPlayers.ts on main.
+name: Purge CDN
+
+on:
+  push:
+    branches: [assets]
+    paths: ["assets/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge the changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          # The jsDelivr path of this branch, written exactly as the apps write it.
+          CDN: gh/arad119/Fragfinder-GUI@assets
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "A new branch: jsDelivr has nothing cached for it yet."
+            exit 0
+          fi
+
+          # The files the push changed, with what happened to each. The compare API lists up
+          # to 300 files, far more than any player change touches.
+          gh api "repos/$REPO/compare/$BEFORE...$AFTER" \
+            --jq '.files[] | [.status, .filename, (.previous_filename // "")] | @tsv' > changes.tsv
+
+          : > purge.txt
+          while IFS=$'\t' read -r status file previous; do
+            case "$status" in
+              added|copied) ;;
+              renamed) echo "$previous" >> purge.txt ;;
+              *) echo "$file" >> purge.txt ;; # modified, changed, removed
+            esac
+          done < changes.tsv
+          grep '^assets/' purge.txt | sort -u > paths.txt || true
+
+          {
+            echo "## Purge CDN"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -s paths.txt ]; then
+            echo "Only new files in this push: nothing to purge." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          failed=0
+          while read -r path; do
+            ok=""
+            for try in 1 2 3; do
+              res=$(curl -s --max-time 30 "https://purge.jsdelivr.net/$CDN/$path" || true)
+              # Done when jsDelivr finished, wasn't throttled, and every provider confirmed.
+              if printf '%s' "$res" | jq -e '.status == "finished" and ([.paths[] | (.throttled | not) and ([.providers[]] | all)] | all)' > /dev/null 2>&1; then
+                ok=1
+                break
+              fi
+              sleep $((try * 10))
+            done
+            if [ -n "$ok" ]; then
+              echo "- purged \`$path\`" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              failed=$((failed + 1))
+              echo "::warning::Could not purge $path: $res"
+              echo "- **not purged** \`$path\`: purge it by hand at https://www.jsdelivr.com/tools/purge" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            sleep 1 # jsDelivr limits how fast purges may come in
+          done < paths.txt
+
+          # A failed purge is not worth a red run: the file still updates once the cache runs out.
+          if [ "$failed" -gt 0 ]; then echo "$failed file(s) not purged; see the warnings."; fi

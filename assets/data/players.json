@@ -4202,6 +4202,27 @@
       "steamId": "76561198052156580",
       "image": "76561198052156580.png",
       "country": "mt"
+    },
+    {
+      "name": "arTisT",
+      "realName": "Tom Clarke",
+      "steamId": "76561198088906330",
+      "image": "76561198088906330.png",
+      "country": "ie"
+    },
+    {
+      "name": "BisCu",
+      "realName": "Ciaran King",
+      "steamId": "76561198088901909",
+      "image": "76561198088901909.png",
+      "country": "ie"
+    },
+    {
+      "name": "Extinct",
+      "realName": "Matas Strumila",
+      "steamId": "76561198096708443",
+      "image": "76561198096708443.png",
+      "country": "ie"
     }
   ]
 }

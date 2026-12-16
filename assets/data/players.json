@@ -4147,6 +4147,61 @@
       "steamId": "76561198031651584",
       "image": "76561198031651584.png",
       "country": "se"
+    },
+    {
+      "name": "Malware",
+      "realName": "Babjet Muçaj",
+      "steamId": "76561198060836539",
+      "image": "76561198060836539.png",
+      "country": "al"
+    },
+    {
+      "name": "stikle-",
+      "realName": "Klesti Kola",
+      "steamId": "76561198124856779",
+      "image": "76561198124856779.png",
+      "country": "al"
+    },
+    {
+      "name": "farmaG",
+      "realName": "Georg Bauer",
+      "steamId": "76561197992268324",
+      "image": "76561197992268324.png",
+      "country": "at"
+    },
+    {
+      "name": "kakafu",
+      "realName": "Alexander Szymanczyk",
+      "steamId": "76561197989772438",
+      "image": "76561197989772438.png",
+      "country": "at"
+    },
+    {
+      "name": "Orbit",
+      "realName": "Manuel Sailer",
+      "steamId": "76561198044604126",
+      "image": "76561198044604126.png",
+      "country": "at"
+    },
+    {
+      "name": "sehza",
+      "realName": "Ufuk Hosafci",
+      "steamId": "76561198206472793",
+      "country": "at"
+    },
+    {
+      "name": "xTreMe",
+      "realName": "Jonathan Steinhöfler",
+      "steamId": "76561198030103227",
+      "image": "76561198030103227.png",
+      "country": "at"
+    },
+    {
+      "name": "Xaka",
+      "realName": "Kyle Gatt",
+      "steamId": "76561198052156580",
+      "image": "76561198052156580.png",
+      "country": "mt"
     }
   ]
 }

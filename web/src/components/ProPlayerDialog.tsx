@@ -2,6 +2,7 @@ import { ExternalLink, Search, X } from "lucide-react";
 import { Silhouette } from "./Silhouette";
 import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useRetryingSrc } from "../lib/retryingImage.ts";
 import { Marquee } from "./Marquee.tsx";
 import { Select } from "./Select.tsx";
 import { CONTRIBUTE_URL, countryName, flagUrl, loadProPlayers, normalize, playerImage, type ProPlayer } from "../lib/proPlayers.ts";
@@ -14,34 +15,6 @@ interface Props {
 }
 
 const PAGE = 60;
-
-/**
- * An image from a CDN that gets one more try after a failed load, so a single dropped request
- * (hundreds of photos load at once while scrolling) doesn't leave a card without its picture.
- */
-function useRetryingSrc(src: string) {
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<"loading" | "ok" | "missing">(src ? "loading" : "missing");
-  // A new src starts over. This happens during render, not in an effect: an effect runs after the
-  // image is in the page, and a cached image can finish loading before it, which would leave the
-  // picture hidden for good (seen after clearing a search, when every photo is cached).
-  const [forSrc, setForSrc] = useState(src);
-  if (forSrc !== src) {
-    setForSrc(src);
-    setAttempt(0);
-    setState(src ? "loading" : "missing");
-  }
-  const onError = () => {
-    if (attempt === 0) setTimeout(() => setAttempt(1), 1200);
-    else setState("missing");
-  };
-  const url = attempt === 0 ? src : `${src}${src.includes("?") ? "&" : "?"}retry=1`;
-  // An image that is already complete when it reaches the page counts as loaded.
-  const ref = (el: HTMLImageElement | null) => {
-    if (el?.complete && el.naturalWidth > 0) setState((s) => (s === "loading" ? "ok" : s));
-  };
-  return { url, state, ref, onLoad: () => setState("ok"), onError };
-}
 
 function Avatar({ player }: { player: ProPlayer }) {
   const img = useRetryingSrc(playerImage(player));

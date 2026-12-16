@@ -82,10 +82,13 @@ export function loadProPlayers(): Promise<ProPlayer[]> {
 // It is drawn as a mask (see .silhouette in styles.css) so it takes the theme's colour.
 export const SILHOUETTE_URL = "./player_silhouette.png";
 
-export const playerImage = (p: ProPlayer) => (p.image ? `${ASSETS_URL}/playerImages/${encodeURIComponent(p.image)}?v=1${clearedAt ? `&r=${clearedAt}` : ""}` : "");
+// No cache-buster here, not even after Clear cache: a photo file is never replaced (a new photo
+// gets a new file name, see pro-players/add.mjs), and a per-visitor address made jsDelivr fetch
+// every photo from GitHub again, which refused some of them at random.
+export const playerImage = (p: ProPlayer) => (p.image ? `${ASSETS_URL}/playerImages/${encodeURIComponent(p.image)}?v=1` : "");
 
 /**
- * Drops the stored pro list and makes the next list and photo downloads fresh ones.
+ * Drops the stored pro list and makes the next list download a fresh one.
  * Returns the newly downloaded list.
  */
 export function forgetProPlayers(): Promise<ProPlayer[]> {

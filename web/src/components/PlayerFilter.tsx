@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import type { SteamAccount } from "../lib/desktop.ts";
 import { countryName, flagUrl, playerImage, type ProPlayer } from "../lib/proPlayers.ts";
+import { useRetryingSrc } from "../lib/retryingImage.ts";
 import type { SavedPlayer, Stack } from "../lib/settings.ts";
 import { isVanityUrl, parseSteamId } from "../lib/steamid.ts";
 
@@ -32,11 +33,14 @@ interface Props {
 }
 
 function ProMark({ pro }: { pro: ProPlayer }) {
-  const [failed, setFailed] = useState(false);
-  const photo = playerImage(pro);
+  const photo = useRetryingSrc(playerImage(pro));
   return (
     <span className="pro-mark">
-      {photo && !failed ? <img src={photo} alt="" loading="lazy" onError={() => setFailed(true)} /> : <span className="pro-mark-avatar"><Silhouette /></span>}
+      {photo.state !== "missing" ? (
+        <img key={photo.url} ref={photo.ref} src={photo.url} alt="" loading="lazy" onLoad={photo.onLoad} onError={photo.onError} />
+      ) : (
+        <span className="pro-mark-avatar"><Silhouette /></span>
+      )}
       {pro.country && <img className="pro-flag" src={flagUrl(pro.country)} alt={countryName(pro.country)} title={countryName(pro.country)} loading="lazy" />}
     </span>
   );

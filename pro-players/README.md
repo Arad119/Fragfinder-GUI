@@ -22,7 +22,8 @@ see [Photos](#photos). A full line there: `KRIMZ | Freddy Johansson | (photo)`.
 
 The run fills in the nickname, real name (unless you gave one) and country from Liquipedia, checks the player, stores
 the photo, and opens a pull request into `assets` with a table of what it added, photos included.
-Merge it and the apps pick the list up within 12 hours (their cache time).
+Merge it and jsDelivr is told to serve the new list at once (`purge-cdn.yml` on `assets`); apps that
+loaded the list recently pick it up within 12 hours (their own cache time).
 
 Anyone can also ask with the **Pro player** issue form (the app's "Missing someone?" link opens
 it). Adding the `add-pro-player` label to the issue runs the same workflow and answers the issue

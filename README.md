@@ -82,7 +82,7 @@ An entry in `players.json`:
   - `realName` - Kept short on purpose: first name and surname, not the full name. A request can set it, see [Adding Players](#adding-players)
   - `steamId` - The SteamID64 (17 digits), read from the player's Liquipedia page
   - `image` - The photo in `assets/playerImages/`. Left out when there is no photo yet; the apps then show a silhouette
-  - `country` - Two-letter country code, used for the flag
+  - `country` - Two-letter country code, used for the flag. As on HLTV, which can differ from Liquipedia for players with two nationalities
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -100,7 +100,7 @@ Photos come from HLTV only, so they all look the same in the app.
 
 ### How It Stays Up To Date
 
-  - **Every Monday** the Pro players workflow compares every player with their Liquipedia page. Country changes are applied; anything else (a nickname Liquipedia spells differently, a different real name or Steam ID) is listed in the pull request for a maintainer to look at
+  - **Every Monday** the Pro players workflow compares every player with their Liquipedia page. What differs (country, nickname, real name or Steam ID) is listed in the pull request for a maintainer to look at, and nothing is changed by itself. Countries follow HLTV, so those are checked there. Merging the pull request remembers that they were looked at, so they are not listed again unless something changes
   - **Every pull request and push** to this branch runs [`validate.yml`](.github/workflows/validate.yml), see [Validation](#validation)
   - **Every push** to this branch also runs [`purge-cdn.yml`](.github/workflows/purge-cdn.yml), so jsDelivr serves the changed files at once, see [Cache](#cache)
 

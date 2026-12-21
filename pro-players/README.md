@@ -112,12 +112,24 @@ the silhouette for some players. Locally: `node rename-photos.mjs --data …`.
 
 ## Weekly check
 
-Every Monday the workflow compares the list with Liquipedia and opens a pull request when a
-country changed. Nicknames stay as HLTV writes them: one that Liquipedia spells differently
-("alkarenn" / "Alkaren") is listed once for you to look at and then remembered in `sources.json`;
-if the player really was renamed, change `name` in `players.json`. A real name that doesn't fit
-Liquipedia's, or a Steam ID that no longer matches the page, is also listed and never changed
-automatically. Photos are never touched; the pull request lists the players still without one.
+Every Monday the workflow compares the list with Liquipedia and opens a pull request that lists
+what differs. It never changes a nickname, real name, country or Steam ID by itself; only a player
+with no country at all gets Liquipedia's. Photos are never touched; the pull request lists the
+players still without one.
+
+**Merging the pull request means "I looked at these".** Each difference in a country, nickname or
+real name is listed once and remembered in `sources.json` with both values, so after merging it only
+comes back when Liquipedia's value or ours changes. If you close the pull request instead, nothing
+is remembered and the next run lists it all again. (A Steam ID that no longer matches the page is
+listed every time until it is sorted out.)
+
+- **Countries** follow HLTV. Players with two nationalities often have a different one on each site
+  (pita is from Bosnia and Herzegovina on HLTV and Sweden on Liquipedia), so check the HLTV page the
+  pull request links to. If HLTV shows the same as the list, just merge. If HLTV shows Liquipedia's,
+  change `country` in `players.json` with the pull request's edit link, then merge.
+- **Nicknames** stay as HLTV writes them ("alkarenn" / "Alkaren"). If the player really was renamed,
+  change `name` in `players.json`.
+- **Real names** are listed when they don't fit Liquipedia's (see below).
 
 Real names are kept short on purpose, so a name fits when each of its words matches a word of
 Liquipedia's name, in any order: "Olof Kajbjer" fits "Olof Markus Kajbjer Gustafsson". Accents,
@@ -128,7 +140,7 @@ short forms ("Josh" / "Joshua", "Nick" / "Nicholas") count as a match. The rules
 
 A real name given in a request that doesn't fit Liquipedia's is noted in the pull request and
 remembered in `sources.json`, so the weekly check doesn't ask about it again unless Liquipedia's
-name changes. To settle a name the weekly check flags, send it once: `Liazz | Jay Tregillgas`.
+name changes.
 
 Each player's Liquipedia page is found by Steam ID once and then remembered in `sources.json`. To
 respect Liquipedia's rate limit (one request every 2 seconds), each run looks up at most 150 new

@@ -6,8 +6,8 @@
 #   - Photos only ever come from HLTV: save the photo in a browser and drag it into a "Pro player"
 #     issue as "name | (image)" (see "Photos" in pro-players/README.md).
 #   - Label an issue made from the "Pro player" form with add-pro-player to add what it asks for.
-#   - Every Monday it checks the list against Liquipedia (nicknames, countries) and lists the
-#     players still without a photo.
+#   - Every Monday it compares the list with Liquipedia and lists what differs (countries, to check
+#     on HLTV; nicknames; real names) and the players still without a photo.
 #
 # Nothing is published directly: each run opens a pull request into the assets branch with a
 # preview table, and the list changes when that pull request is merged.

@@ -140,6 +140,8 @@ export function playerFromPage(title, content) {
     realName: box.romanized_name || box.name || undefined,
     country: countryCode(countryText),
     countryText,
+    // Every nationality the page lists: players with two have country2 as well.
+    countries: [countryText, box.country2, box.country3].map(countryCode).filter(Boolean),
     steamIds,
     status: box.status,
   };

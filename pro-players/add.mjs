@@ -192,7 +192,7 @@ writeReport(
     updated.length ? `### Updated\n\n${playerTable(updated, preview)}` : "",
     problems.length ? `### Not added\n\n${problems.map((p) => `- ${p}`).join("\n")}` : "",
     added.some((r) => !r.player.image) ? "Players without a photo show the silhouette in Fragfinder until one is added." : "",
-    "Names, real names and countries come from each player's Liquipedia page unless the request gave a real name; every Steam ID was checked against that page and against Steam.",
+    "Names, real names and countries come from each player's Liquipedia page unless the request gave a real name; every Steam ID was checked against that page and against Steam. The list follows HLTV for countries: if a new player's HLTV page shows another one, change `country` in players.json before merging.",
   ]
     .filter(Boolean)
     .join("\n\n"),

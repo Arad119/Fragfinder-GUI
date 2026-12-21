@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bomb,
   Bookmark,
   Check,
   ChevronDown,
@@ -18,7 +19,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DemoHighlights, Frag, FragKind } from "../engine/highlights.ts";
-import { exportOrder, roundClock } from "../engine/highlights.ts";
+import { exportOrder, killClock } from "../engine/highlights.ts";
 import type { DemoMatch } from "../engine/types.ts";
 import { gotoCommand, playdemoCommand } from "../lib/commands.ts";
 import { copyText } from "../lib/files.ts";
@@ -185,7 +186,10 @@ function FragRow({ frag, demo, rowId, open, focused, mark, saved, specPlayer, sh
           </span>
           <span className="frag-when">
             <span>R{frag.round}</span>
-            <span className="muted">{frag.roundTime}</span>
+            <span className={`muted${frag.afterPlant ? " after-plant" : ""}`} title={frag.afterPlant ? "Time left on the bomb" : "Round clock"}>
+              {frag.afterPlant && <Bomb size={11} aria-label="Bomb planted" />}
+              {frag.roundTime}
+            </span>
           </span>
           <ChevronDown size={16} className="frag-chevron" />
         </button>
@@ -220,7 +224,10 @@ function FragRow({ frag, demo, rowId, open, focused, mark, saved, specPlayer, sh
               <ol className="kill-list">
                 {frag.kills.map((k, i) => (
                   <li key={i}>
-                    <span className="kill-time">{roundClock(k.timestamp)}</span>
+                    <span className={`kill-time${k.bombLeft !== undefined ? " after-plant" : ""}`} title={k.bombLeft !== undefined ? "Time left on the bomb" : "Round clock"}>
+                      {k.bombLeft !== undefined && <Bomb size={11} aria-label="Bomb planted" />}
+                      {killClock(k)}
+                    </span>
                     <span className="kill-weapon">{k.weapon}</span>
                     {k.headshot && <span className="hs">HS</span>}
                     {k.styles.map((s) => (

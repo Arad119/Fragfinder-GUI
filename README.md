@@ -169,7 +169,7 @@ Your demos are never uploaded anywhere.
 - **spread**: at least 15 seconds passed between two or more of the kills.
 - **fast**: all the kills happened within six seconds.
 - **#ANTIECO**: the victims' team was on an eco round.
-- The **time** is the in-game round clock at the first kill.
+- The **time** is the in-game round clock at the first kill. If the bomb was already planted, it is the time left on the bomb instead.
 - The **tick** is a little (200 ticks) before the first kill. `demo_gototick` is included for copy-pasting into the console.
 - **r09** is the round number.
 - **x.\_** is meant to be replaced by a number once you have recorded the frag, so the line works as a searchable file name for the clip.

@@ -86,6 +86,8 @@ export const DEFAULT_RULES: HighlightRules = {
 export interface FragKill {
   /** Seconds since the freeze time ended. */
   timestamp: number;
+  /** Seconds left on the bomb, for kills after it was planted. */
+  bombLeft?: number;
   weapon: string;
   weaponType: string;
   victim: string;
@@ -126,7 +128,10 @@ export interface Frag {
   weapons: string;
   speed: "" | "fast" | "spread";
   styles: StyleTag[];
+  /** The clock when the highlight starts: the round clock, or the bomb's once it is planted. */
   roundTime: string;
+  /** True when roundTime is the bomb's countdown. */
+  afterPlant?: boolean;
   /** The highlights.txt line, starting with the "x._" placeholder. */
   line: string;
 }
@@ -207,6 +212,16 @@ export function roundClock(secondsSinceFreezeEnd: number): string {
   return remaining - 60 > 0
     ? `1:${Math.trunc(remaining - 60).toString().padStart(2, "0")}`
     : Math.trunc(remaining).toString().padStart(4, "0:");
+}
+
+/** The bomb's countdown from 0:40, rounded up like the round clock. */
+function bombClock(secondsLeft: number): string {
+  return `0:${Math.ceil(secondsLeft).toString().padStart(2, "0")}`;
+}
+
+/** The clock at a kill: the bomb's countdown once it is planted, the round clock before that. */
+export function killClock(kill: Pick<FragKill, "timestamp" | "bombLeft">): string {
+  return kill.bombLeft === undefined ? roundClock(kill.timestamp) : bombClock(kill.bombLeft);
 }
 
 function fragSpeed(kills: FragKill[]): "" | "fast" | "spread" {
@@ -331,11 +346,21 @@ export function findHighlights(match: DemoMatch, demoName: string, players: stri
     else killsByRound.set(k.round, [k]);
   }
 
-  const push = (round: MatchRound, base: Omit<Frag, "key" | "label" | "weapons" | "speed" | "styles" | "roundTime" | "line" | "tick" | "antieco" | "pistolRound"> & { tick?: number; antieco?: boolean }) => {
+  /** Seconds left on the bomb at a tick, or undefined before the plant. Stops at the defuse. */
+  const bombLeftAt = (round: MatchRound, tick: number): number | undefined => {
+    const plant = (match.plants ?? []).filter((p) => p.round === round.number && p.tick >= round.freezeEndTick).at(-1);
+    if (!plant || tick < plant.tick) return undefined;
+    const defuse = (match.defuses ?? []).find((d) => d.round === round.number && d.tick >= plant.tick);
+    const until = defuse ? Math.min(tick, defuse.tick) : tick;
+    return Math.max(0, BOMB_SECONDS - (until - plant.tick) / match.tickrate);
+  };
+
+  const push = (round: MatchRound, base: Omit<Frag, "key" | "label" | "weapons" | "speed" | "styles" | "roundTime" | "afterPlant" | "line" | "tick" | "antieco" | "pistolRound"> & { tick?: number; antieco?: boolean }) => {
     const first = base.kills[0];
     const startTick = first?.tick ?? base.tick ?? round.freezeEndTick;
     const tick = Math.max(0, base.tick ?? startTick - GOTO_TICK_OFFSET);
-    const seconds = (startTick - round.freezeEndTick) / match.tickrate;
+    const bombAtStart = bombLeftAt(round, startTick);
+    const roundTime = killClock({ timestamp: (startTick - round.freezeEndTick) / match.tickrate, bombLeft: bombAtStart });
     const styles = [...new Set(base.kills.flatMap((k) => k.styles))];
     const pistolRound = pistols.has(round.number);
     const antieco = base.antieco ?? false;
@@ -358,7 +383,7 @@ export function findHighlights(match: DemoMatch, demoName: string, players: stri
       const extras = [...(knifeOrZeus ? [] : [weapons]), ...(speed ? [speed] : []), ...styles, ...(base.clutchHp !== undefined ? [`${base.clutchHp}hp`] : [])];
       middle = [label, ...extras].join("-");
     }
-    const line = `x._${camelizeIsh(base.player)}_${middle}_${map}_team-${camelizeIsh(base.team)}_r${roundStr}${antieco ? "_#ANTIECO" : ""}${pistolRound ? "_#PISTOL" : ""} ${roundClock(seconds)} (demo_gototick ${tick})`;
+    const line = `x._${camelizeIsh(base.player)}_${middle}_${map}_team-${camelizeIsh(base.team)}_r${roundStr}${antieco ? "_#ANTIECO" : ""}${pistolRound ? "_#PISTOL" : ""} ${roundTime} (demo_gototick ${tick})`;
     result.frags.push({
       ...base,
       key: `${round.number}:${base.kind}:${base.steamId}:${startTick}`,
@@ -366,7 +391,8 @@ export function findHighlights(match: DemoMatch, demoName: string, players: stri
       weapons,
       speed,
       styles,
-      roundTime: roundClock(seconds),
+      roundTime,
+      ...(bombAtStart !== undefined ? { afterPlant: true } : {}),
       tick,
       antieco,
       pistolRound,
@@ -374,15 +400,19 @@ export function findHighlights(match: DemoMatch, demoName: string, players: stri
     });
   };
 
-  const fragKill = (k: MatchKill, round: MatchRound, collaterals: Set<MatchKill>): FragKill => ({
-    timestamp: (k.tick - round.freezeEndTick) / match.tickrate,
-    weapon: k.weapon,
-    weaponType: k.weaponType,
-    victim: k.victim,
-    headshot: k.headshot,
-    tick: k.tick,
-    styles: killStyles(k, collaterals.has(k)),
-  });
+  const fragKill = (k: MatchKill, round: MatchRound, collaterals: Set<MatchKill>): FragKill => {
+    const bombLeft = bombLeftAt(round, k.tick);
+    return {
+      timestamp: (k.tick - round.freezeEndTick) / match.tickrate,
+      ...(bombLeft !== undefined ? { bombLeft } : {}),
+      weapon: k.weapon,
+      weaponType: k.weaponType,
+      victim: k.victim,
+      headshot: k.headshot,
+      tick: k.tick,
+      styles: killStyles(k, collaterals.has(k)),
+    };
+  };
 
   for (const round of match.rounds) {
     const roundKills = (killsByRound.get(round.number) ?? []).sort((a, b) => a.tick - b.tick);

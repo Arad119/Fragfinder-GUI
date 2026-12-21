@@ -1262,7 +1262,18 @@ p {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--muted);
-  width: 36px;
+  width: 46px;
+  text-align: right;
+}
+/* The bomb's countdown instead of the round clock. */
+.after-plant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.after-plant svg {
+  color: var(--danger);
 }
 .kill-weapon {
   font-weight: 550;

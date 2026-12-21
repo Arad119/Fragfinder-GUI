@@ -1,7 +1,7 @@
 {
   "name": "fragfinder",
   "productName": "Fragfinder",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "Find every ace, 4k, 3k and clutch in your CS2 and CS:GO demos",
   "main": "electron/main.cjs",
   "author": "Arad119",

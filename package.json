@@ -1,7 +1,7 @@
 {
   "name": "fragfinder",
   "productName": "Fragfinder",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "Find every ace, 4k, 3k and clutch in your CS2 and CS:GO demos",
   "main": "electron/main.cjs",
   "author": "Arad119",
@@ -17,7 +17,7 @@
     "smoke": "node scripts/smoke-desktop.mjs"
   },
   "dependencies": {
-    "@akiver/cs-demo-analyzer": "1.16.1",
+    "@akiver/cs-demo-analyzer": "1.16.2",
     "electron-updater": "^6.8.11",
     "fflate": "^0.8.4",
     "fzstd": "^0.1.1",
